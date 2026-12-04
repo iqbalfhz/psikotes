@@ -1,9 +1,68 @@
 @import 'tailwindcss';
 
+/* Font sama dengan panel admin (tema Kertas), di-bundle lokal tanpa CDN. */
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/newsreader/opsz.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Mode gelap lewat class .dark di <html>, diatur oleh skrip di layout. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token di bawah disalin dari tema Kertas (AdminPanelProvider & filament/admin/theme.css). */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+    --color-gray-50: oklch(0.972 0.005 110);
+    --color-gray-100: oklch(0.945 0.007 110);
+    --color-gray-200: oklch(0.905 0.008 110);
+    --color-gray-300: oklch(0.835 0.009 110);
+    --color-gray-400: oklch(0.69 0.011 110);
+    --color-gray-500: oklch(0.555 0.012 110);
+    --color-gray-600: oklch(0.455 0.012 110);
+    --color-gray-700: oklch(0.375 0.011 110);
+    --color-gray-800: oklch(0.285 0.009 110);
+    --color-gray-900: oklch(0.225 0.008 110);
+    --color-gray-950: oklch(0.17 0.007 110);
+
+    --color-primary-50: oklch(0.97 0.015 165);
+    --color-primary-100: oklch(0.94 0.03 165);
+    --color-primary-200: oklch(0.88 0.05 165);
+    --color-primary-300: oklch(0.79 0.07 165);
+    --color-primary-400: oklch(0.68 0.085 165);
+    --color-primary-500: oklch(0.57 0.09 165);
+    --color-primary-600: oklch(0.47 0.08 165);
+    --color-primary-700: oklch(0.4 0.07 165);
+    --color-primary-800: oklch(0.34 0.058 165);
+    --color-primary-900: oklch(0.29 0.045 165);
+    --color-primary-950: oklch(0.21 0.035 165);
+
+    --color-danger: #b4432f;
+    --color-ground: oklch(0.956 0.009 105);
+
+    --radius-box: 1rem;
+    --radius-overlay: 1.25rem;
+    --radius-field: 0.625rem;
+
+    --shadow-kertas: 0 1px 2px oklch(0.35 0.02 110 / 0.06), 0 2px 8px -2px oklch(0.35 0.02 110 / 0.06);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+
+        &.dark {
+            color-scheme: dark;
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-serif);
+        font-optical-sizing: auto;
+        letter-spacing: -0.01em;
+    }
 }
