@@ -10,7 +10,7 @@ Latihan Psikotes: situs latihan psikotes kerja dan tes buta warna, gratis tanpa 
 
 - Jangan menyatakan pekerjaan selesai sebelum terverifikasi.
 - Jalankan tes yang relevan (per file atau `--filter`) dan Pint untuk file PHP yang diubah; lihat bagian Perintah.
-- Untuk perubahan tampilan, cek halamannya di mode terang dan gelap. Kalau `npm run dev` tidak jalan, jalankan `npm run build` dulu.
+- Untuk perubahan tampilan, jalankan skill `cek-tampilan` (mode terang dan gelap, desktop dan ponsel). Halaman publik dibuat mengikuti skill `halaman-publik`.
 - Kalau ada tes yang gagal atau langkah yang dilewati, laporkan apa adanya.
 
 ## Komentar kode
