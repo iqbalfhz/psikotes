@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Aturan project
 
 Latihan Psikotes: situs latihan psikotes kerja dan tes buta warna, gratis tanpa login. Panel admin Filament di `/admin` memakai tema Kertas.
@@ -5,8 +9,8 @@ Latihan Psikotes: situs latihan psikotes kerja dan tes buta warna, gratis tanpa 
 ## Tes dan verifikasi sebelum selesai
 
 - Jangan menyatakan pekerjaan selesai sebelum terverifikasi.
-- Jalankan tes yang relevan (`php artisan test --compact`), lalu `vendor/bin/pint --dirty --format agent` untuk file PHP yang diubah.
-- Untuk perubahan tampilan, jalankan `npm run build` dan cek halamannya di mode terang dan gelap.
+- Jalankan tes yang relevan (per file atau `--filter`) dan Pint untuk file PHP yang diubah; lihat bagian Perintah.
+- Untuk perubahan tampilan, cek halamannya di mode terang dan gelap. Kalau `npm run dev` tidak jalan, jalankan `npm run build` dulu.
 - Kalau ada tes yang gagal atau langkah yang dilewati, laporkan apa adanya.
 
 ## Komentar kode
@@ -21,6 +25,23 @@ Latihan Psikotes: situs latihan psikotes kerja dan tes buta warna, gratis tanpa 
 ## Pesan commit
 
 - Satu kalimat singkat, tanpa poin atau daftar.
+
+# Perintah
+
+- Aset: `npm run dev`. `composer run dev` ikut menjalankan `serve` dan `queue:listen`; queue hanya perlu kalau ada job antrean (driver `database`).
+- Satu tes: `php artisan test --compact --filter="marks only the current page"` (pakai teks deskripsi `it()`).
+- Pint dan Pest dipanggil lewat `php` (`php vendor/bin/pint --dirty --format agent`). Di mesin pengembang, `php` di Git Bash adalah alias ke `php.bat` milik Herd, dan shebang `vendor/bin/*` maupun `timeout php` tidak mengenal alias.
+- Setelah menambah Resource, Page, atau Widget Filament: `php artisan shield:generate --resource=NamaResource --panel=admin --option=policies_and_permissions --ignore-existing-policies --no-interaction` (atau `--page=` / `--widget=`). Tanpa `--ignore-existing-policies`, policy yang sudah ada ditulis ulang dari stub.
+- Membuat admin (interaktif, dijalankan pemilik project): `php artisan make:filament-user`, lalu `php artisan shield:super-admin --panel=admin`.
+
+# Arsitektur
+
+- **Token Kertas ada di dua sisi dan harus diubah bersamaan.** Admin: palet `gray`/`primary`/`danger` dan nama font di `app/Providers/Filament/AdminPanelProvider.php`, sedangkan radius, latar, bayangan, dan `@import` font di `resources/css/filament/admin/theme.css`. Publik: blok `@theme` dan `@import` font di `resources/css/app.css`.
+- **Halaman publik** berupa `Route::view` ke `resources/views/pages/` dan memakai `<x-layout title="..." description="...">`. Halaman yang perlu tampil di menu juga ditambahkan ke `$navigation` di `resources/views/components/layout.blade.php`.
+- **Daftar tes** diambil dari `config/psikotes.php`, belum dari database. Urutannya dipakai untuk penomoran di beranda dan di `/tes`, yang mengelompokkan per kategori. Karena itu tes dalam satu kategori harus berdampingan supaya nomornya sama di kedua halaman.
+- **Mode gelap publik** memakai class `.dark` di `<html>` dan `localStorage['theme']`. Panel Filament memakai kunci sendiri, `filament:theme:mode`. Setiap warna di halaman publik butuh varian `dark:`.
+- **Akses admin**: `User::canAccessPanel()` hanya mengizinkan role Shield `super_admin` atau `panel_user`. `HasPanelShield` sengaja tidak dipakai karena trait itu memberi `panel_user` ke setiap user baru. Permission Shield berformat `Aksi:Model`, misalnya `ViewAny:Role`.
+- **Tes Feature** memakai `LazilyRefreshDatabase` dan fixture hot file Vite yang dipasang global di `tests/Pest.php`, jadi tag aset dirender ke `http://vite.test/...` dan tes tidak butuh build. CI (`.github/workflows`) tetap menjalankan build, lalu `pint --test` untuk seluruh repo.
 
 <laravel-boost-guidelines>
 === foundation rules ===

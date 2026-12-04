@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\Vite;
 use Spatie\Permission\Models\Role;
 
 it('redirects guests from the admin dashboard to the login page', function () {
@@ -11,8 +10,6 @@ it('redirects guests from the admin dashboard to the login page', function () {
 });
 
 it('renders the admin login page with the Kertas theme', function () {
-    Vite::useHotFile(base_path('tests/Fixtures/vite.hot'));
-
     $response = $this->get('/admin/login');
 
     $response->assertOk();

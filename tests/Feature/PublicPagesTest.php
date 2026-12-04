@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Vite;
-
 it('renders each public page with its own title', function (string $uri, string $title) {
     $response = $this->get($uri);
 
@@ -52,8 +50,6 @@ it('groups the tests page by category with work psychotests first', function () 
 });
 
 it('restores the saved theme before loading styles and renders the toggle', function () {
-    Vite::useHotFile(base_path('tests/Fixtures/vite.hot'));
-
     $response = $this->get('/');
 
     $response->assertOk();

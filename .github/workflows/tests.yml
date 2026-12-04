@@ -33,7 +33,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      # Tes merender @vite, jadi manifest hasil build harus ada.
+      # Memastikan aset bisa di-build; tes sendiri memakai fixture hot file Vite.
       - name: Build assets
         run: npm run build
 

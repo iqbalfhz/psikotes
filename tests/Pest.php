@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
 /*
@@ -16,6 +17,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(LazilyRefreshDatabase::class)
+    // Aset Vite selalu dirender ke http://vite.test, jadi tes tidak butuh build atau dev server.
+    ->beforeEach(fn () => Vite::useHotFile(base_path('tests/Fixtures/vite.hot')))
     ->in('Feature');
 
 /*
