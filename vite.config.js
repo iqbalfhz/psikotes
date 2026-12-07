@@ -12,7 +12,8 @@ export default defineConfig({
     ],
     server: {
         watch: {
-            ignored: ['**/storage/framework/views/**'],
+            // Memantau ~19 ribu file vendor/ membuat kompilasi CSS pertama di dev makan ~4 menit di Windows.
+            ignored: ['**/storage/framework/views/**', '**/vendor/**'],
         },
     },
 });
