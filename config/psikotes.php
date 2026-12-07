@@ -7,8 +7,9 @@ return [
     | Daftar tes
     |--------------------------------------------------------------------------
     |
-    | Status 'tersedia' hanya untuk tes pilihan ganda yang soalnya ada di tabel
-    | questions; tes itu wajib punya question_count dan duration_minutes.
+    | format menentukan mesinnya: 'pilihan-ganda' (soal di tabel questions,
+    | wajib question_count dan duration_minutes saat tersedia), 'pelat-warna'
+    | (pelat dibuat app/ColorVision), atau 'koran' (belum ada mesinnya).
     | Tes dalam satu kategori harus berdampingan agar penomorannya konsisten.
     |
     */
@@ -19,6 +20,7 @@ return [
             'name' => 'Deret angka',
             'category' => 'Psikotes kerja',
             'description' => 'Temukan pola pada urutan bilangan, lalu tentukan angka berikutnya.',
+            'format' => 'pilihan-ganda',
             'status' => 'tersedia',
             'question_count' => 10,
             'duration_minutes' => 10,
@@ -28,6 +30,7 @@ return [
             'name' => 'Penalaran verbal',
             'category' => 'Psikotes kerja',
             'description' => 'Sinonim, antonim, dan analogi kata dalam bahasa Indonesia.',
+            'format' => 'pilihan-ganda',
             'status' => 'segera',
         ],
         [
@@ -35,6 +38,7 @@ return [
             'name' => 'Penalaran gambar',
             'category' => 'Psikotes kerja',
             'description' => 'Lengkapi pola dan urutan bentuk yang hilang.',
+            'format' => 'pilihan-ganda',
             'status' => 'segera',
         ],
         [
@@ -42,6 +46,7 @@ return [
             'name' => 'Hitung cepat',
             'category' => 'Psikotes kerja',
             'description' => 'Soal aritmetika dasar yang dikerjakan dengan batas waktu.',
+            'format' => 'pilihan-ganda',
             'status' => 'segera',
         ],
         [
@@ -49,6 +54,7 @@ return [
             'name' => 'Tes koran (Kraepelin/Pauli)',
             'category' => 'Psikotes kerja',
             'description' => 'Menjumlahkan pasangan angka per lajur untuk melatih kecepatan, ketelitian, dan daya tahan kerja.',
+            'format' => 'koran',
             'status' => 'segera',
         ],
         [
@@ -56,7 +62,12 @@ return [
             'name' => 'Tes buta warna',
             'category' => 'Tes buta warna',
             'description' => 'Baca angka yang tersembunyi di pelat titik berwarna, seperti pada pemeriksaan kesehatan kerja.',
-            'status' => 'segera',
+            'format' => 'pelat-warna',
+            'status' => 'tersedia',
+            'demo_number' => '12',
+            'test_plate_count' => 10,
+            // Tanpa digit 0, 1, 3, 7, 8 yang mudah tertukar satu sama lain dalam bentuk titik.
+            'numbers' => ['2', '5', '6', '9', '24', '25', '26', '29', '42', '45', '46', '49', '52', '54', '56', '59', '62', '64', '65', '69', '92', '94', '95', '96'],
         ],
     ],
 

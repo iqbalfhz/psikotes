@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ColorVisionTestController;
 use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\Route;
 
@@ -7,6 +8,11 @@ Route::view('/', 'pages.home')->name('home');
 Route::view('/tes', 'pages.tests')->name('tests.index');
 Route::view('/tentang', 'pages.about')->name('about');
 Route::view('/penafian', 'pages.disclaimer')->name('disclaimer');
+
+// Registered before the generic {slug} routes so the colour plate engine wins for this test.
+Route::get('/tes/buta-warna', [ColorVisionTestController::class, 'show'])->name('color-vision.show');
+Route::get('/tes/buta-warna/kerjakan', [ColorVisionTestController::class, 'take'])->name('color-vision.take');
+Route::post('/tes/buta-warna/hasil', [ColorVisionTestController::class, 'grade'])->name('color-vision.grade');
 
 Route::get('/tes/{slug}', [TestController::class, 'show'])->name('tests.show');
 Route::get('/tes/{slug}/kerjakan', [TestController::class, 'take'])->name('tests.take');

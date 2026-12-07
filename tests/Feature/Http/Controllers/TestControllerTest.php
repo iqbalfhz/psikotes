@@ -37,12 +37,21 @@ it('returns 404 for a test that cannot be taken', function (string $uri) {
     $response->assertNotFound();
 })->with([
     'unknown test' => '/tes/tidak-ada',
-    'coming soon test' => '/tes/buta-warna',
-    'taking a coming soon test' => '/tes/buta-warna/kerjakan',
+    'coming soon test' => '/tes/penalaran-verbal',
+    'taking a coming soon test' => '/tes/penalaran-verbal/kerjakan',
 ]);
 
 it('returns 404 when grading a test that cannot be taken', function () {
-    $response = $this->post('/tes/buta-warna/hasil', ['token' => 'apa-saja']);
+    $response = $this->post('/tes/penalaran-verbal/hasil', ['token' => 'apa-saja']);
+
+    $response->assertNotFound();
+});
+
+it('does not run a test of another format through the multiple-choice engine', function () {
+    config()->set('psikotes.tests.4.status', 'tersedia');
+    Question::factory()->forTest('tes-koran')->create();
+
+    $response = $this->get('/tes/tes-koran/kerjakan');
 
     $response->assertNotFound();
 });

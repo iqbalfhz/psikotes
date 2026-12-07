@@ -96,15 +96,15 @@ class TestController extends Controller
     }
 
     /**
-     * Find a test from config/psikotes.php that can be taken, or abort with 404.
+     * Find an available multiple-choice test from config/psikotes.php, or abort with 404.
      *
-     * @return array{slug: string, name: string, category: string, description: string, status: string, question_count: int, duration_minutes: int}
+     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, question_count: int, duration_minutes: int}
      */
     private function availableTest(string $slug): array
     {
         $test = collect(config('psikotes.tests'))->firstWhere('slug', $slug);
 
-        abort_unless($test !== null && $test['status'] === 'tersedia', 404);
+        abort_unless($test !== null && $test['format'] === 'pilihan-ganda' && $test['status'] === 'tersedia', 404);
 
         return $test;
     }

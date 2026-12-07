@@ -41,13 +41,16 @@ class QuestionResource extends Resource
     }
 
     /**
-     * Test names keyed by slug, read from config/psikotes.php.
+     * Multiple-choice test names keyed by slug, read from config/psikotes.php.
      *
      * @return array<string, string>
      */
     public static function testOptions(): array
     {
-        return collect(config('psikotes.tests'))->pluck('name', 'slug')->all();
+        return collect(config('psikotes.tests'))
+            ->where('format', 'pilihan-ganda')
+            ->pluck('name', 'slug')
+            ->all();
     }
 
     public static function getRelations(): array

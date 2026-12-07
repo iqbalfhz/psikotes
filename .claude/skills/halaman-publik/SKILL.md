@@ -77,7 +77,7 @@ Motif khas situs adalah lembar jawaban (LJK) dari CSS di beranda. Kalau butuh hi
 - Bahasa Indonesia baku dengan sapaan "Anda". Judul memakai huruf kapital hanya di awal kalimat ("Daftar tes", bukan "Daftar Tes").
 - Hanya fakta yang benar. Tidak ada statistik, testimoni, jumlah pengguna, atau klaim fitur yang belum ada. Kalau isi belum diketahui, tanyakan ke pengguna atau tandai jelas sebagai placeholder.
 - Hindari kata promosi kosong ("terbaik", "seamless", "solusi lengkap").
-- Tes berstatus "Segera tersedia" sampai soal dan mesinnya siap. Daftar tes ada di `config/psikotes.php` (tes satu kategori harus berdampingan), soalnya di tabel `questions`. Hasil tes tidak disimpan; jangan tulis klaim yang bertentangan dengan itu.
+- Tes berstatus "Segera tersedia" sampai soal dan mesinnya siap. Daftar tes ada di `config/psikotes.php` (tes satu kategori harus berdampingan); soal pilihan ganda di tabel `questions`, pelat buta warna dibuat kode. Hasil tes tidak disimpan; jangan tulis klaim yang bertentangan dengan itu.
 
 ## Yang dihindari
 
@@ -92,6 +92,8 @@ Bangun halaman dari tipografi dan informasi asli project.
 
 - Elemen interaktif harus `<a href>` atau `<button>` sungguhan. Tombol ikon wajib punya `aria-label`, dan SVG hiasan diberi `aria-hidden="true"`.
 - Teks isi minimal `text-gray-600` di atas latar terang. `text-gray-400` hanya untuk angka atau hiasan.
+- Status (benar, salah, terbaca) selalu ditulis dengan teks, bukan dibedakan dengan warna saja, karena situs ini juga dipakai orang buta warna.
+- Gambar yang warnanya harus akurat, seperti pelat buta warna, tetap berada di atas latar terang miliknya sendiri di mode gelap.
 - Halaman harus rapi di lebar 390px. Pakai `flex-wrap` atau grid dengan breakpoint `sm:`/`md:`, sembunyikan info sekunder di layar kecil (contoh: kolom kategori `hidden md:inline` di beranda), dan bungkus tabel lebar dengan `overflow-x-auto`.
 
 ## JavaScript

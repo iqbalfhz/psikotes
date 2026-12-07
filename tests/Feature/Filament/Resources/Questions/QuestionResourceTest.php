@@ -90,12 +90,15 @@ it('requires the test, question, all five options, answer key and explanation', 
     expect(Question::count())->toBe(0);
 });
 
-it('rejects a test slug that is not in the config', function () {
+it('rejects a test that is not a multiple-choice test from the config', function (string $slug) {
     $this->actingAs(panelUserWith(['ViewAny:Question', 'Create:Question']));
 
     $component = Livewire::test(CreateQuestion::class)
-        ->fillForm(['test' => 'tes-palsu'])
+        ->fillForm(['test' => $slug])
         ->call('create');
 
     $component->assertHasFormErrors(['test' => 'in']);
-});
+})->with([
+    'unknown slug' => 'tes-palsu',
+    'colour plate test' => 'buta-warna',
+]);
