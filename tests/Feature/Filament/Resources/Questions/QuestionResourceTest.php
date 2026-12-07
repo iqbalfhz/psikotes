@@ -3,28 +3,8 @@
 use App\Filament\Resources\Questions\Pages\CreateQuestion;
 use App\Filament\Resources\Questions\Pages\ListQuestions;
 use App\Models\Question;
-use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-
-/**
- * A panel user whose role holds the given Shield permissions (shield:generate grants them to super_admin).
- *
- * @param  list<string>  $permissions
- */
-function panelUserWith(array $permissions = []): User
-{
-    $role = Role::create(['name' => 'panel_user']);
-    foreach ($permissions as $permission) {
-        $role->givePermissionTo(Permission::create(['name' => $permission]));
-    }
-
-    $user = User::factory()->create();
-    $user->assignRole($role);
-
-    return $user;
-}
 
 it('lists questions for a user allowed to view them', function () {
     $questions = Question::factory()->count(3)->create();
@@ -111,4 +91,54 @@ it('keeps the test name on questions left over from a test that is now generated
     $component = Livewire::test(ListQuestions::class);
 
     $component->assertTableColumnFormattedStateSet('test', 'Deret angka', $question);
+});
+
+it('previews a question with its options, key and explanation', function () {
+    $question = Question::factory()->create([
+        'body' => 'Sinonim kata TEKUN adalah …',
+        'options' => ['A' => 'malas', 'B' => 'rajin', 'C' => 'cepat', 'D' => 'pintar', 'E' => 'ramah'],
+        'answer' => 'B',
+        'explanation' => 'Tekun berarti rajin dan sungguh-sungguh.',
+    ]);
+    $this->actingAs(panelUserWith(['ViewAny:Question', 'View:Question']));
+
+    $component = Livewire::test(ListQuestions::class)
+        ->mountAction(TestAction::make('preview')->table($question));
+
+    $component->assertMountedActionModalSee(['Sinonim kata TEKUN adalah …', 'malas', 'cepat', 'pintar', 'ramah', 'B. rajin', 'Tekun berarti rajin dan sungguh-sungguh.'])
+        ->assertMountedActionModalDontSee('Soal ini nonaktif');
+});
+
+it('notes in the preview that an inactive question does not appear in tests', function () {
+    $question = Question::factory()->inactive()->create();
+    $this->actingAs(panelUserWith(['ViewAny:Question', 'View:Question']));
+
+    $component = Livewire::test(ListQuestions::class)
+        ->mountAction(TestAction::make('preview')->table($question));
+
+    $component->assertMountedActionModalSee('Soal ini nonaktif');
+});
+
+it('escapes question text in the preview', function () {
+    $question = Question::factory()->create([
+        'body' => "<script>alert('soal')</script> …",
+        'explanation' => '<img src=x onerror=alert(1)>',
+    ]);
+    $this->actingAs(panelUserWith(['ViewAny:Question', 'View:Question']));
+
+    $component = Livewire::test(ListQuestions::class)
+        ->mountAction(TestAction::make('preview')->table($question));
+
+    $component->assertMountedActionModalSeeHtml('&lt;script&gt;')
+        ->assertMountedActionModalDontSeeHtml("<script>alert('soal')</script>")
+        ->assertMountedActionModalDontSeeHtml('<img src=x onerror=alert(1)>');
+});
+
+it('hides the preview without the View permission', function () {
+    $question = Question::factory()->create();
+    $this->actingAs(panelUserWith(['ViewAny:Question']));
+
+    $component = Livewire::test(ListQuestions::class);
+
+    $component->assertActionHidden(TestAction::make('preview')->table($question));
 });

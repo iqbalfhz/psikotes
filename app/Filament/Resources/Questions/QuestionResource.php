@@ -28,6 +28,8 @@ class QuestionResource extends Resource
 
     protected static ?string $navigationLabel = 'Bank soal';
 
+    protected static ?string $breadcrumb = 'Bank soal';
+
     protected static bool $hasTitleCaseModelLabel = false;
 
     public static function form(Schema $schema): Schema

@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Vite;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -50,4 +53,22 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * A user whose Shield role holds the given permissions (shield:generate grants them to super_admin).
+ *
+ * @param  list<string>  $permissions
+ */
+function panelUserWith(array $permissions = [], string $role = 'panel_user'): User
+{
+    $role = Role::findOrCreate($role);
+    foreach ($permissions as $permission) {
+        $role->givePermissionTo(Permission::findOrCreate($permission));
+    }
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+
+    return $user;
 }

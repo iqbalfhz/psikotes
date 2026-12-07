@@ -2,14 +2,19 @@
 
 namespace App\Filament\Resources\Questions\Tables;
 
+use App\Models\Question;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 
 class QuestionsTable
 {
@@ -49,6 +54,18 @@ class QuestionsTable
                     ->label('Aktif'),
             ])
             ->recordActions([
+                Action::make('preview')
+                    ->label('Pratinjau')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    // The explanation is not in the table, so previewing needs View, not just ViewAny.
+                    ->authorize('view')
+                    ->modalHeading('Pratinjau soal')
+                    ->modalDescription(fn (Question $record): string => $testOptions[$record->test] ?? $record->test)
+                    ->modalContent(fn (Question $record): View => view('filament.questions.preview', ['question' => $record]))
+                    ->modalWidth(Width::TwoExtraLarge)
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup'),
                 EditAction::make(),
             ])
             ->toolbarActions([

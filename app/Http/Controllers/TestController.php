@@ -27,7 +27,7 @@ class TestController extends Controller
 
         return view('pages.tests.show', [
             'test' => $test,
-            'lengths' => $this->offeredLengths($test),
+            'lengths' => self::offeredLengths($test),
         ]);
     }
 
@@ -39,7 +39,7 @@ class TestController extends Controller
         $test = $this->availableTest($slug);
         $count = $request->integer('jumlah');
 
-        abort_unless(isset($this->offeredLengths($test)[$count]), 404);
+        abort_unless(isset(self::offeredLengths($test)[$count]), 404);
 
         // Nothing is stored: the seed or the question IDs travel in an encrypted token.
         $session = ['test' => $slug, 'count' => $count, 'started_at' => now()->getTimestamp()];
@@ -117,7 +117,7 @@ class TestController extends Controller
      * @param  array{slug: string, generator?: class-string, lengths: array<int, int>}  $test
      * @return array<int, int>
      */
-    private function offeredLengths(array $test): array
+    public static function offeredLengths(array $test): array
     {
         if (isset($test['generator'])) {
             return $test['lengths'];
