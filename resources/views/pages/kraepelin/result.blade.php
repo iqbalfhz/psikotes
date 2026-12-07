@@ -14,7 +14,7 @@
     ];
 @endphp
 
-<x-layout :title="'Hasil '.$test['name']" :description="$test['description']">
+<x-layout :indexable="false" :title="'Hasil '.$test['name']" :description="$test['description']">
     <header class="max-w-2xl">
         <p class="text-xs font-semibold tracking-[0.14em] text-gray-500 uppercase dark:text-gray-400">Hasil latihan · {{ $mode['columns'] }} lajur × {{ $mode['seconds'] }} detik</p>
         <h1 class="mt-3 text-4xl font-medium sm:text-5xl">{{ $test['name'] }}</h1>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+
 it('renders each public page with its own title', function (string $uri, string $title) {
     $response = $this->get($uri);
 
@@ -83,3 +85,40 @@ it('restores the saved theme before loading styles and renders the toggle', func
         'data-theme-toggle',
     ], false);
 });
+
+it('describes each page for search engines and link previews', function () {
+    $response = $this->get('/tentang');
+
+    $response->assertOk();
+    $response->assertSee('<link rel="canonical" href="'.url('/tentang').'">', false);
+    $response->assertSee('<meta property="og:url" content="'.url('/tentang').'">', false);
+    $response->assertSee('<meta property="og:title" content="Tentang · Latihan Psikotes">', false);
+    $response->assertSee('<meta property="og:description" content="Tentang Latihan Psikotes: situs latihan psikotes kerja dan tes buta warna, gratis dan tanpa login.">', false);
+    $response->assertSee('<meta property="og:locale" content="id_ID">', false);
+    $response->assertSee('<link rel="icon" href="'.asset('favicon.svg').'" type="image/svg+xml">', false);
+    $response->assertDontSee('noindex');
+});
+
+it('builds canonical links from APP_URL in production whatever the Host header says', function () {
+    config()->set('app.url', 'https://psikotes.example');
+    $this->app['env'] = 'production';
+    (new AppServiceProvider($this->app))->boot();
+
+    $response = $this->withHeader('Host', 'penipu.example')->get('http://penipu.example/tentang');
+
+    $response->assertOk();
+    $response->assertSee('<link rel="canonical" href="https://psikotes.example/tentang">', false);
+    $response->assertDontSee('penipu.example');
+});
+
+it('keeps take pages out of search results', function (string $uri) {
+    $response = $this->get($uri);
+
+    $response->assertOk();
+    $response->assertSee('<meta name="robots" content="noindex">', false);
+})->with([
+    'pilihan ganda' => '/tes/deret-angka/kerjakan?jumlah=10',
+    'penalaran gambar' => '/tes/penalaran-gambar/kerjakan?jumlah=10',
+    'tes koran' => '/tes/tes-koran/kerjakan?mode=singkat',
+    'buta warna' => '/tes/buta-warna/kerjakan',
+]);

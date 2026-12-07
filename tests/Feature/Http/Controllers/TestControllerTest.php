@@ -4,6 +4,7 @@ use App\Models\Question;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -268,4 +269,23 @@ it('keeps Daftar tes marked in the navigation on a test page', function () {
 
     $response->assertOk();
     expect($response->getContent())->toMatch('#href="[^"]*/tes"\s+aria-current="page"#');
+});
+
+it('limits each visitor to 60 take and grade requests a minute', function () {
+    foreach (range(1, 60) as $request) {
+        get('/tes/deret-angka/kerjakan?jumlah=10')->assertOk();
+    }
+
+    post('/tes/deret-angka/hasil')->assertTooManyRequests();
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->get('/tes/deret-angka/kerjakan?jumlah=10')
+        ->assertOk();
+});
+
+it('applies the visitor limit to every take and grade route', function () {
+    $routes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn ($route): bool => str_ends_with((string) $route->getName(), '.take') || str_ends_with((string) $route->getName(), '.grade'));
+
+    expect($routes)->toHaveCount(8)
+        ->each(fn ($route) => $route->gatherMiddleware()->toContain('throttle:tes'));
 });

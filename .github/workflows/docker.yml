@@ -1,0 +1,69 @@
+name: docker
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t psikotes .
+
+      - name: Start container
+        run: |
+          docker run -d --name app -p 8080:8080 \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_URL=http://localhost:8080 \
+            -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/database.sqlite \
+            -e SESSION_DRIVER=database -e CACHE_STORE=database \
+            -e LOG_CHANNEL=stderr \
+            psikotes
+          for attempt in $(seq 1 30); do
+            curl -fs http://localhost:8080/up > /dev/null && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8080/up > /dev/null
+
+      # The same commands docs/deploy.md asks for after a deploy.
+      - name: Run deploy commands
+        run: |
+          docker exec app touch /tmp/database.sqlite
+          docker exec app php artisan migrate --force
+          docker exec app php artisan shield:generate --all --panel=admin --option=permissions --no-interaction
+          docker exec app php artisan db:seed --class=QuestionSeeder --force
+
+      - name: Smoke test
+        run: |
+          set -eux
+          base=http://localhost:8080
+
+          curl -fsS -D home.headers -o home.html $base/
+          grep -i "^content-security-policy: .*script-src 'self' 'nonce-" home.headers
+          ! grep -i '^x-powered-by' home.headers
+          css=$(grep -o 'http://localhost:8080/build/assets/app-[^"]*\.css' home.html | head -1)
+          curl -fsS -o /dev/null "$css"
+          grep 'Penalaran verbal' home.html
+
+          curl -fsS -o login.html $base/admin/login
+          theme=$(grep -o 'http://localhost:8080/build/assets/theme-[^"]*\.css' login.html | head -1)
+          curl -fsS -o /dev/null "$theme"
+          script=$(grep -o 'http://localhost:8080/js/filament/[^"]*' login.html | head -1)
+          curl -fsS -o /dev/null "$script"
+
+          curl -fsS -H 'Host: penipu.example' $base/tentang | grep '<link rel="canonical" href="http://localhost:8080/tentang">'
+          curl -fsS -o /dev/null $base/tes/penalaran-verbal/kerjakan?jumlah=10
+          curl -fsS $base/sitemap.xml | grep '<loc>http://localhost:8080/tes/penalaran-verbal</loc>'
+          curl -fsS $base/robots.txt | grep '^Disallow: /admin$'
+          test "$(curl -s -o missing.html -w '%{http_code}' $base/halaman-yang-tidak-ada)" = 404
+          grep 'Halaman tidak ditemukan' missing.html
+
+      - name: Container log
+        if: always()
+        run: docker logs app

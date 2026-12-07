@@ -5,7 +5,7 @@
     ];
 @endphp
 
-<x-layout :title="'Mengerjakan '.$test['name']" :description="$test['description']">
+<x-layout :indexable="false" :title="'Mengerjakan '.$test['name']" :description="$test['description']">
     <form method="POST" action="{{ route('figure-reasoning.grade') }}" data-test-form>
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">

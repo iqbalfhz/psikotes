@@ -1,4 +1,4 @@
-<x-layout title="Mengerjakan tes buta warna" :description="$test['description']">
+<x-layout :indexable="false" title="Mengerjakan tes buta warna" :description="$test['description']">
     <form method="POST" action="{{ route('color-vision.grade') }}" data-plate-stepper class="mx-auto max-w-xl">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">

@@ -1,9 +1,12 @@
 @props([
     'title' => null,
     'description' => 'Latihan psikotes kerja dan tes buta warna. Gratis dan tanpa login.',
+    'indexable' => true,
 ])
 
 @php
+    $pageTitle = $title ? $title.' · '.config('app.name') : config('app.name');
+
     $navigation = [
         'home' => 'Beranda',
         'tests.index' => 'Daftar tes',
@@ -18,12 +21,27 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="{{ $description }}">
+        @unless ($indexable)
+            <meta name="robots" content="noindex">
+        @endunless
         <meta name="color-scheme" content="light dark">
 
-        <title>{{ $title ? $title.' · '.config('app.name') : config('app.name') }}</title>
+        <title>{{ $pageTitle }}</title>
+        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
-        {{-- Dipasang sebelum CSS supaya halaman tidak berkedip saat mode gelap aktif. --}}
-        <script>
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:title" content="{{ $pageTitle }}">
+        <meta property="og:description" content="{{ $description }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta name="twitter:card" content="summary">
+
+        {{-- Dipasang sebelum CSS supaya halaman tidak berkedip saat mode gelap aktif. Nonce wajib karena CSP. --}}
+        <script nonce="{{ Vite::cspNonce() }}">
             (() => {
                 const choice = localStorage.getItem('theme');
                 const isDark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);

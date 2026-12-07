@@ -1,4 +1,4 @@
-<x-layout title="Mengerjakan tes koran" :description="$test['description']">
+<x-layout :indexable="false" title="Mengerjakan tes koran" :description="$test['description']">
     <form method="POST" action="{{ route('kraepelin.grade') }}" data-kraepelin data-seconds="{{ $mode['seconds'] }}" class="mx-auto max-w-3xl">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
