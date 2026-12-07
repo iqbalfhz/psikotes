@@ -29,7 +29,8 @@ ENV SERVER_NAME=:8080
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY --chown=www-data:www-data --from=vendor /app /app
 COPY --chown=www-data:www-data --from=assets /app/public/build /app/public/build
-RUN chown -R www-data:www-data /config/caddy /data/caddy
+# Caddy and PsySH (tinker) keep their state under these XDG folders.
+RUN chown -R www-data:www-data /config /data
 USER www-data
 EXPOSE 8080
 CMD ["sh", "/app/docker/start.sh"]

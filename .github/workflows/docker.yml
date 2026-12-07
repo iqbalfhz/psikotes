@@ -68,7 +68,7 @@ jobs:
       # The remaining commands docs/deploy.md asks the owner to run, minus the prompts.
       - name: Check the guide's other commands
         run: |
-          set -eux
+          set -euxo pipefail
           base=http://localhost:8080
 
           docker exec app curl -fsS -o /dev/null http://localhost:8080/up
