@@ -21,7 +21,7 @@ it('marks only the current page in the navigation', function () {
         ->and(substr_count($response->getContent(), 'aria-current="page"'))->toBe(1);
 });
 
-it('lists every planned test on the home page as coming soon', function () {
+it('lists every planned test on the home page and links only the available one', function () {
     $response = $this->get('/');
 
     $response->assertOk();
@@ -33,7 +33,16 @@ it('lists every planned test on the home page as coming soon', function () {
         'Tes koran (Kraepelin/Pauli)',
         'Tes buta warna',
     ]);
-    expect(substr_count($response->getContent(), 'Segera tersedia'))->toBe(6);
+    $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
+    expect(substr_count($response->getContent(), 'Segera tersedia'))->toBe(5);
+});
+
+it('offers a start link on the tests page only for the available test', function () {
+    $response = $this->get('/tes');
+
+    $response->assertOk();
+    $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
+    expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(1);
 });
 
 it('groups the tests page by category with work psychotests first', function () {

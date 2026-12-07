@@ -31,7 +31,7 @@ Token didefinisikan di blok `@theme` pada `resources/css/app.css`. Setiap warna 
 | Label dan meta | `text-gray-500` | `dark:text-gray-400` |
 | Aksen atau tautan hijau | `text-primary-700` | `dark:text-primary-300` |
 | Tombol utama | `bg-primary-700 text-white hover:bg-primary-800` | `dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200` |
-| Badge status | `bg-gray-100 text-gray-600` | `dark:bg-white/[0.06] dark:text-gray-300` |
+| Badge status tes | komponen `<x-test-status :status="...">` (Tersedia: hijau; Segera tersedia: abu) | sudah termasuk |
 | Bahaya atau error | `text-danger` | sama |
 
 Radius sengaja dibedakan per jenis elemen, jangan disamakan semua:
@@ -77,7 +77,7 @@ Motif khas situs adalah lembar jawaban (LJK) dari CSS di beranda. Kalau butuh hi
 - Bahasa Indonesia baku dengan sapaan "Anda". Judul memakai huruf kapital hanya di awal kalimat ("Daftar tes", bukan "Daftar Tes").
 - Hanya fakta yang benar. Tidak ada statistik, testimoni, jumlah pengguna, atau klaim fitur yang belum ada. Kalau isi belum diketahui, tanyakan ke pengguna atau tandai jelas sebagai placeholder.
 - Hindari kata promosi kosong ("terbaik", "seamless", "solusi lengkap").
-- Status tes tetap "Segera tersedia" sampai mesin tesnya benar-benar ada. Data tes diambil dari `config/psikotes.php`, dan tes dalam satu kategori harus berdampingan.
+- Tes berstatus "Segera tersedia" sampai soal dan mesinnya siap. Daftar tes ada di `config/psikotes.php` (tes satu kategori harus berdampingan), soalnya di tabel `questions`. Hasil tes tidak disimpan; jangan tulis klaim yang bertentangan dengan itu.
 
 ## Yang dihindari
 

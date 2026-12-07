@@ -32,7 +32,7 @@ Setiap halaman dicek dalam 4 varian: `desktop-terang`, `desktop-gelap` (1280px),
 
 ## Sebelum menjalankan
 
-Skrip berhenti (exit 2, baris `BERHENTI`) kalau aset tidak bisa dimuat:
+Request pertama ke dev server Vite dan ke Herd bisa butuh belasan detik (kompilasi CSS, cold start), jadi skrip menunggu sampai 30 detik sebelum menyerah. Skrip berhenti (exit 2, baris `BERHENTI`) kalau aset tetap tidak bisa dimuat:
 - **`public/hot` ada tapi dev server tidak merespons**: itu proses `npm run dev` milik pengguna. Jangan matikan prosesnya dan jangan hapus `public/hot`. Sampaikan ke pengguna dan minta dia menjalankan ulang `npm run dev`.
 - **Tidak ada `public/hot` maupun `public/build`**: jalankan `npm run build`, lalu ulangi.
 

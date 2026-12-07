@@ -12,7 +12,7 @@
                 Latihan psikotes kerja dan tes buta warna.
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-                Gratis dan tanpa login. Soal latihannya sedang disiapkan dan akan dibuka satu per satu di halaman daftar tes.
+                Gratis dan tanpa login. Tes dibuka satu per satu; Deret angka sudah bisa dikerjakan, tes lainnya menyusul.
             </p>
             <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a href="{{ route('tests.index') }}" class="rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
@@ -45,7 +45,7 @@
 
     <section aria-labelledby="judul-daftar-tes" class="mt-24 sm:mt-32">
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 id="judul-daftar-tes" class="text-3xl font-medium">Yang sedang disiapkan</h2>
+            <h2 id="judul-daftar-tes" class="text-3xl font-medium">Daftar tes</h2>
             <a href="{{ route('tests.index') }}" class="text-sm font-medium text-primary-700 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-200">
                 Keterangan tiap tes &rarr;
             </a>
@@ -55,9 +55,13 @@
             @foreach ($tests as $test)
                 <li class="flex items-center gap-4 px-5 py-4 sm:gap-6 sm:px-6">
                     <span class="w-7 font-serif text-lg text-gray-400 tabular-nums dark:text-gray-500">{{ sprintf('%02d', $loop->iteration) }}</span>
-                    <span class="flex-1 font-medium">{{ $test['name'] }}</span>
+                    @if ($test['status'] === 'tersedia')
+                        <a href="{{ route('tests.show', $test['slug']) }}" class="flex-1 font-medium underline decoration-primary-300 underline-offset-4 hover:decoration-primary-700 dark:decoration-primary-700 dark:hover:decoration-primary-300">{{ $test['name'] }}</a>
+                    @else
+                        <span class="flex-1 font-medium">{{ $test['name'] }}</span>
+                    @endif
                     <span class="hidden text-sm text-gray-500 md:inline dark:text-gray-400">{{ $test['category'] }}</span>
-                    <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-600 dark:bg-white/[0.06] dark:text-gray-300">Segera tersedia</span>
+                    <x-test-status :status="$test['status']" />
                 </li>
             @endforeach
         </ol>

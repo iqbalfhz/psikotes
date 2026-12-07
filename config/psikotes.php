@@ -7,8 +7,9 @@ return [
     | Daftar tes
     |--------------------------------------------------------------------------
     |
-    | Tes yang direncanakan untuk situs. Semua masih 'segera' sampai mesin
-    | tesnya dibuat di fase berikutnya.
+    | Status 'tersedia' hanya untuk tes pilihan ganda yang soalnya ada di tabel
+    | questions; tes itu wajib punya question_count dan duration_minutes.
+    | Tes dalam satu kategori harus berdampingan agar penomorannya konsisten.
     |
     */
 
@@ -18,7 +19,9 @@ return [
             'name' => 'Deret angka',
             'category' => 'Psikotes kerja',
             'description' => 'Temukan pola pada urutan bilangan, lalu tentukan angka berikutnya.',
-            'status' => 'segera',
+            'status' => 'tersedia',
+            'question_count' => 10,
+            'duration_minutes' => 10,
         ],
         [
             'slug' => 'penalaran-verbal',

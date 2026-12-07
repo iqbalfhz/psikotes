@@ -7,7 +7,7 @@
     <header class="max-w-2xl">
         <h1 class="text-4xl font-medium sm:text-5xl">Daftar tes</h1>
         <p class="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-            Tes di bawah ini sedang disiapkan. Begitu satu tes siap dikerjakan, tautannya muncul di halaman ini.
+            Tes yang berlabel Tersedia bisa langsung dikerjakan. Tes lainnya sedang disiapkan dan akan muncul tautannya di sini.
         </p>
     </header>
 
@@ -24,8 +24,13 @@
                         <div>
                             <h3 class="text-xl leading-snug font-medium">{{ $test['name'] }}</h3>
                             <p class="mt-1.5 max-w-xl text-gray-600 dark:text-gray-300">{{ $test['description'] }}</p>
+                            @if ($test['status'] === 'tersedia')
+                                <a href="{{ route('tests.show', $test['slug']) }}" class="mt-3 inline-block text-sm font-semibold text-primary-700 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-200">
+                                    Mulai latihan &rarr;
+                                </a>
+                            @endif
                         </div>
-                        <span class="col-start-2 w-fit rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-600 sm:col-start-3 dark:bg-white/[0.06] dark:text-gray-300">Segera tersedia</span>
+                        <x-test-status :status="$test['status']" class="col-start-2 w-fit sm:col-start-3" />
                     </li>
                 @endforeach
             </ul>

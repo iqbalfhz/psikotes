@@ -52,7 +52,7 @@ async function assetSource() {
     if (existsSync('public/hot')) {
         const hot = readFileSync('public/hot', 'utf8').trim();
         try {
-            const response = await fetch(`${hot}/@vite/client`, { signal: AbortSignal.timeout(5000) });
+            const response = await fetch(`${hot}/@vite/client`, { signal: AbortSignal.timeout(30000) });
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
@@ -242,7 +242,7 @@ async function checkToggle(cdp, path) {
 
 const source = await assetSource();
 try {
-    await fetch(base, { signal: AbortSignal.timeout(10000) });
+    await fetch(base, { signal: AbortSignal.timeout(30000) });
 } catch (error) {
     stop(`${base} tidak bisa dibuka (${error.message}).`);
 }
