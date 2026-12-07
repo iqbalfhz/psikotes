@@ -23,9 +23,10 @@
                             <span class="font-serif text-2xl tracking-wide sm:text-3xl">{{ $question->body }}</span>
                         </legend>
 
-                        <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        {{-- Flex-wrap instead of fixed columns: an option never shrinks below its longest word. --}}
+                        <div class="mt-5 flex flex-wrap gap-2">
                             @foreach ($question->options as $key => $value)
-                                <label class="group flex cursor-pointer items-center gap-3 rounded-field px-3 py-2.5 ring-1 ring-gray-950/10 transition hover:bg-gray-50 has-checked:bg-primary-50 has-checked:ring-2 has-checked:ring-primary-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-700 dark:ring-white/15 dark:hover:bg-white/[0.04] dark:has-checked:bg-primary-400/10 dark:has-checked:ring-primary-300">
+                                <label class="group flex grow basis-32 cursor-pointer items-center gap-3 rounded-field px-3 py-2.5 ring-1 ring-gray-950/10 transition hover:bg-gray-50 has-checked:bg-primary-50 has-checked:ring-2 has-checked:ring-primary-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-700 dark:ring-white/15 dark:hover:bg-white/[0.04] dark:has-checked:bg-primary-400/10 dark:has-checked:ring-primary-300">
                                     <input type="radio" name="answers[{{ $question->id }}]" value="{{ $key }}" class="sr-only">
                                     <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium text-gray-500 ring-1 ring-gray-300 group-has-checked:bg-gray-800 group-has-checked:text-white group-has-checked:ring-gray-800 dark:text-gray-400 dark:ring-gray-600 dark:group-has-checked:bg-gray-100 dark:group-has-checked:text-gray-900 dark:group-has-checked:ring-gray-100">{{ $key }}</span>
                                     <span class="text-lg font-medium tabular-nums"><span class="sr-only">{{ $key }}. </span>{{ $value }}</span>
