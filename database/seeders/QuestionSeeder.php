@@ -8,21 +8,81 @@ use Illuminate\Database\Seeder;
 class QuestionSeeder extends Seeder
 {
     /**
-     * Seed the starter number-series questions; safe to run more than once.
+     * Seed the starter questions of every multiple-choice test; safe to run more than once.
      */
     public function run(): void
     {
-        foreach ($this->numberSeries() as [$body, $options, $answer, $explanation]) {
-            Question::updateOrCreate(
-                ['test' => 'deret-angka', 'body' => $body],
-                [
-                    'options' => array_combine(Question::OPTION_KEYS, $options),
-                    'answer' => $answer,
-                    'explanation' => $explanation,
-                    'is_active' => true,
-                ],
-            );
+        $questionSets = [
+            'deret-angka' => $this->numberSeries(),
+            'penalaran-verbal' => $this->verbalReasoning(),
+            'hitung-cepat' => $this->quickArithmetic(),
+        ];
+
+        foreach ($questionSets as $test => $questions) {
+            foreach ($questions as [$body, $options, $answer, $explanation]) {
+                Question::updateOrCreate(
+                    ['test' => $test, 'body' => $body],
+                    [
+                        'options' => array_combine(Question::OPTION_KEYS, $options),
+                        'answer' => $answer,
+                        'explanation' => $explanation,
+                        'is_active' => true,
+                    ],
+                );
+            }
         }
+    }
+
+    /**
+     * Five synonyms, five antonyms and five analogies with a single defensible answer each.
+     *
+     * @return list<array{0: string, 1: list<string>, 2: string, 3: string}>
+     */
+    private function verbalReasoning(): array
+    {
+        return [
+            ['Sinonim kata CERMAT adalah …', ['ceroboh', 'teliti', 'cepat', 'cerdas', 'cekatan'], 'B', 'Cermat berarti teliti dan saksama. Cekatan berarti tangkas, sedangkan cerdas berarti pandai.'],
+            ['Sinonim kata KENDALA adalah …', ['tujuan', 'kendaraan', 'kesempatan', 'hambatan', 'keputusan'], 'D', 'Kendala adalah sesuatu yang membatasi atau menghalangi tercapainya sasaran; padanannya hambatan.'],
+            ['Sinonim kata AKURAT adalah …', ['tepat', 'cepat', 'rapi', 'lengkap', 'jelas'], 'A', 'Akurat berarti teliti dan tepat benar.'],
+            ['Sinonim kata NISCAYA adalah …', ['mungkin', 'jarang', 'segera', 'sering', 'pasti'], 'E', 'Niscaya berarti tentu atau pasti, misalnya "kalau rajin berlatih, niscaya hasilnya membaik".'],
+            ['Sinonim kata KONTRIBUSI adalah …', ['hambatan', 'keuntungan', 'sumbangan', 'kerja sama', 'tanggung jawab'], 'C', 'Kontribusi berarti sumbangan, baik berupa uang, tenaga, maupun gagasan.'],
+            ['Antonim kata EFISIEN adalah …', ['hemat', 'tepat', 'boros', 'cermat', 'ringkas'], 'C', 'Efisien berarti tepat guna, tidak membuang waktu, tenaga, atau biaya. Lawannya boros.'],
+            ['Antonim kata MAYOR adalah …', ['minor', 'utama', 'mayoritas', 'umum', 'pokok'], 'A', 'Mayor berarti besar atau utama. Lawannya minor, yang berarti kecil atau kurang penting.'],
+            ['Antonim kata KONKRET adalah …', ['nyata', 'jelas', 'padat', 'khusus', 'abstrak'], 'E', 'Konkret berarti nyata dan berwujud. Lawannya abstrak, yang berarti tidak berwujud.'],
+            ['Antonim kata SEMENTARA adalah …', ['darurat', 'permanen', 'singkat', 'sebentar', 'sesaat'], 'B', 'Sementara berarti tidak tetap atau untuk sementara waktu. Lawannya permanen, yang berarti tetap.'],
+            ['Antonim kata AMATIR adalah …', ['pemula', 'sukarela', 'awam', 'profesional', 'peserta'], 'D', 'Amatir berarti melakukan sesuatu sebagai kegemaran, bukan sebagai mata pencaharian. Lawannya profesional.'],
+            ['DOKTER : RUMAH SAKIT = GURU : …', ['murid', 'buku', 'pelajaran', 'sekolah', 'kapur'], 'D', 'Rumah sakit adalah tempat dokter bekerja. Tempat guru bekerja adalah sekolah.'],
+            ['AIR : HAUS = MAKANAN : …', ['lapar', 'kenyang', 'piring', 'minum', 'sehat'], 'A', 'Air menghilangkan rasa haus. Makanan menghilangkan rasa lapar.'],
+            ['PENA : MENULIS = GUNTING : …', ['kertas', 'tajam', 'menjahit', 'menggambar', 'memotong'], 'E', 'Pena adalah alat untuk menulis. Gunting adalah alat untuk memotong.'],
+            ['JAM : WAKTU = TERMOMETER : …', ['panas', 'demam', 'suhu', 'raksa', 'cuaca'], 'C', 'Jam adalah alat untuk mengukur waktu. Termometer adalah alat untuk mengukur suhu.'],
+            ['PADI : PETANI = IKAN : …', ['laut', 'nelayan', 'jala', 'perahu', 'pasar'], 'B', 'Padi dihasilkan oleh petani. Ikan ditangkap oleh nelayan.'],
+        ];
+    }
+
+    /**
+     * Mental arithmetic written with Indonesian notation (× and : for division, decimal comma).
+     *
+     * @return list<array{0: string, 1: list<string>, 2: string, 3: string}>
+     */
+    private function quickArithmetic(): array
+    {
+        return [
+            ['48 + 37 = …', ['75', '83', '85', '86', '95'], 'C', '48 + 30 = 78, lalu 78 + 7 = 85.'],
+            ['125 − 68 = …', ['57', '63', '67', '73', '83'], 'A', '125 − 70 = 55, lalu tambahkan kembali 2: 55 + 2 = 57.'],
+            ['14 × 6 = …', ['64', '74', '76', '80', '84'], 'E', '10 × 6 = 60 dan 4 × 6 = 24, jadi 60 + 24 = 84.'],
+            ['156 : 12 = …', ['12', '13', '14', '16', '18'], 'B', '12 × 13 = 156, jadi 156 : 12 = 13.'],
+            ['25% dari 240 = …', ['24', '40', '48', '60', '96'], 'D', '25% sama dengan seperempat: 240 : 4 = 60.'],
+            ['3/4 × 64 = …', ['48', '52', '54', '56', '60'], 'A', '64 : 4 = 16, lalu 16 × 3 = 48.'],
+            ['0,5 × 86 = …', ['34', '41', '43', '46', '172'], 'C', 'Mengalikan dengan 0,5 sama dengan membagi dua: 86 : 2 = 43.'],
+            ['17 × 11 = …', ['117', '167', '177', '178', '187'], 'E', '17 × 10 = 170, lalu 170 + 17 = 187.'],
+            ['1.000 − 357 = …', ['633', '643', '653', '743', '757'], 'B', '1.000 − 300 = 700, 700 − 57 = 643.'],
+            ['72 : 0,8 = …', ['8', '9', '80', '90', '900'], 'D', 'Kalikan keduanya dengan 10 agar tanpa koma: 720 : 8 = 90.'],
+            ['15% dari 80 = …', ['12', '15', '16', '18', '20'], 'A', '10% dari 80 = 8 dan 5% dari 80 = 4, jadi 15% = 8 + 4 = 12.'],
+            ['(36 + 24) : 5 = …', ['5', '8', '10', '11', '12'], 'E', 'Kerjakan yang di dalam kurung dulu: 36 + 24 = 60, lalu 60 : 5 = 12.'],
+            ['2,5 × 18 = …', ['36', '40', '45', '48', '50'], 'C', '2 × 18 = 36 dan 0,5 × 18 = 9, jadi 36 + 9 = 45.'],
+            ['9² − 4² = …', ['25', '65', '77', '81', '97'], 'B', '9² = 81 dan 4² = 16, jadi 81 − 16 = 65.'],
+            ['1/3 dari 147 = …', ['37', '42', '47', '49', '51'], 'D', '147 : 3 = 49.'],
+        ];
     }
 
     /**

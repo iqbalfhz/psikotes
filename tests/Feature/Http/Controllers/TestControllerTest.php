@@ -37,12 +37,12 @@ it('returns 404 for a test that cannot be taken', function (string $uri) {
     $response->assertNotFound();
 })->with([
     'unknown test' => '/tes/tidak-ada',
-    'coming soon test' => '/tes/penalaran-verbal',
-    'taking a coming soon test' => '/tes/penalaran-verbal/kerjakan',
+    'coming soon test' => '/tes/penalaran-gambar',
+    'taking a coming soon test' => '/tes/penalaran-gambar/kerjakan',
 ]);
 
 it('returns 404 when grading a test that cannot be taken', function () {
-    $response = $this->post('/tes/penalaran-verbal/hasil', ['token' => 'apa-saja']);
+    $response = $this->post('/tes/penalaran-gambar/hasil', ['token' => 'apa-saja']);
 
     $response->assertNotFound();
 });

@@ -31,7 +31,9 @@ return [
             'category' => 'Psikotes kerja',
             'description' => 'Sinonim, antonim, dan analogi kata dalam bahasa Indonesia.',
             'format' => 'pilihan-ganda',
-            'status' => 'segera',
+            'status' => 'tersedia',
+            'question_count' => 10,
+            'duration_minutes' => 8,
         ],
         [
             'slug' => 'penalaran-gambar',
@@ -47,7 +49,9 @@ return [
             'category' => 'Psikotes kerja',
             'description' => 'Soal aritmetika dasar yang dikerjakan dengan batas waktu.',
             'format' => 'pilihan-ganda',
-            'status' => 'segera',
+            'status' => 'tersedia',
+            'question_count' => 10,
+            'duration_minutes' => 5,
         ],
         [
             'slug' => 'tes-koran',

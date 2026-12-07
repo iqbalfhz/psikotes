@@ -35,7 +35,7 @@ it('lists every planned test on the home page and links only the available ones'
     ]);
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
     $response->assertSee('href="'.route('color-vision.show').'"', false);
-    expect(substr_count($response->getContent(), 'Segera tersedia'))->toBe(4);
+    expect(substr_count($response->getContent(), 'Segera tersedia'))->toBe(2);
 });
 
 it('offers a start link on the tests page only for the available tests', function () {
@@ -44,7 +44,7 @@ it('offers a start link on the tests page only for the available tests', functio
     $response->assertOk();
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
     $response->assertSee('href="'.route('color-vision.show').'"', false);
-    expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(2);
+    expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(4);
 });
 
 it('groups the tests page by category with work psychotests first', function () {

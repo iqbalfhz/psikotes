@@ -12,7 +12,7 @@
                 Latihan psikotes kerja dan tes buta warna.
             </h1>
             <p class="mt-6 max-w-xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-                Gratis dan tanpa login. Tes dibuka satu per satu; Deret angka sudah bisa dikerjakan, tes lainnya menyusul.
+                Gratis dan tanpa login. Tes dibuka satu per satu; yang berlabel Tersedia sudah bisa dikerjakan.
             </p>
             <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a href="{{ route('tests.index') }}" class="rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
