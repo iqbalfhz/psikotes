@@ -94,6 +94,7 @@ Bangun halaman dari tipografi dan informasi asli project.
 - Teks isi minimal `text-gray-600` di atas latar terang. `text-gray-400` hanya untuk angka atau hiasan.
 - Status (benar, salah, terbaca) selalu ditulis dengan teks, bukan dibedakan dengan warna saja, karena situs ini juga dipakai orang buta warna.
 - Gambar yang warnanya harus akurat, seperti pelat buta warna, tetap berada di atas latar terang miliknya sendiri di mode gelap.
+- Grafik: muat skill `dataviz` dulu. Pola yang ada: `resources/views/components/kraepelin-chart.blade.php`. Garis berupa SVG dengan `preserveAspectRatio="none"`, sedangkan label, penanda, dan tooltip berupa HTML berposisi persen, supaya teks tetap terbaca di ponsel. Warna seri memakai token `chart`/`chart-dark`, dan setiap grafik disertai tabel angka.
 - Halaman harus rapi di lebar 390px. Pakai `flex-wrap` atau grid dengan breakpoint `sm:`/`md:`, sembunyikan info sekunder di layar kecil (contoh: kolom kategori `hidden md:inline` di beranda), dan bungkus tabel lebar dengan `overflow-x-auto`.
 
 ## JavaScript

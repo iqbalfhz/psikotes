@@ -48,10 +48,11 @@ it('returns 404 when grading a test that cannot be taken', function () {
 });
 
 it('does not run a test of another format through the multiple-choice engine', function () {
-    config()->set('psikotes.tests.4.status', 'tersedia');
-    Question::factory()->forTest('tes-koran')->create();
+    // Penalaran gambar has no dedicated route, so this request reaches the generic engine.
+    config()->set('psikotes.tests.2', [...config('psikotes.tests.2'), 'format' => 'koran', 'status' => 'tersedia', 'question_count' => 10, 'duration_minutes' => 5]);
+    Question::factory()->forTest('penalaran-gambar')->create();
 
-    $response = $this->get('/tes/tes-koran/kerjakan');
+    $response = $this->get('/tes/penalaran-gambar/kerjakan');
 
     $response->assertNotFound();
 });

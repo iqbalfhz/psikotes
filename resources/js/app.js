@@ -125,3 +125,135 @@ if (plateStepper) {
 
     showStep(0);
 }
+
+// Tes koran: hitung mundur, waktu per lajur, papan angka, dan kirim otomatis setelah lajur terakhir.
+const kraepelin = document.querySelector('[data-kraepelin]');
+
+if (kraepelin) {
+    const intro = kraepelin.querySelector('[data-kraepelin-intro]');
+    const stage = kraepelin.querySelector('[data-kraepelin-stage]');
+    const countdown = kraepelin.querySelector('[data-countdown]');
+    const columns = [...kraepelin.querySelectorAll('[data-column]')];
+    const inputs = [...kraepelin.querySelectorAll('[data-answer-input]')];
+    const columnWindow = kraepelin.querySelector('[data-column-window]');
+    const columnNumber = kraepelin.querySelector('[data-column-number]');
+    const timerLabel = kraepelin.querySelector('[data-column-timer]');
+    const progress = kraepelin.querySelector('[data-column-progress]');
+    const seconds = Number(kraepelin.dataset.seconds);
+    let current = 0;
+    let typed = [];
+    let deadline = 0;
+    let isRunning = false;
+
+    const slots = () => [...columns[current].querySelectorAll('[data-slot]')];
+
+    const render = () => {
+        const columnSlots = slots();
+
+        columnSlots.forEach((slot, index) => {
+            slot.textContent = typed[index] ?? '';
+            slot.toggleAttribute('data-active', index === typed.length);
+        });
+
+        // Keep the pair being worked on in the middle of the window.
+        const active = columnSlots[Math.min(typed.length, columnSlots.length - 1)];
+        columnWindow.scrollTop = active.offsetTop - columnWindow.clientHeight / 2 + active.offsetHeight / 2;
+    };
+
+    const startColumn = (index) => {
+        current = index;
+        typed = [];
+        columns.forEach((column, columnIndex) => {
+            column.hidden = columnIndex !== index;
+        });
+        columnNumber.textContent = index + 1;
+        deadline = Date.now() + seconds * 1000;
+        render();
+    };
+
+    const finishColumn = () => {
+        inputs[current].value = typed.join('');
+
+        if (current === columns.length - 1) {
+            isRunning = false;
+            kraepelin.requestSubmit();
+        } else {
+            startColumn(current + 1);
+        }
+    };
+
+    const tick = () => {
+        if (!isRunning) {
+            return;
+        }
+
+        const remaining = Math.max(0, deadline - Date.now());
+        timerLabel.textContent = Math.ceil(remaining / 1000);
+        progress.style.width = `${(remaining / (seconds * 1000)) * 100}%`;
+
+        if (remaining === 0) {
+            finishColumn();
+        }
+    };
+
+    const press = (key) => {
+        if (!isRunning) {
+            return;
+        }
+
+        if (key === 'Backspace') {
+            typed.pop();
+        } else if (/^[0-9]$/.test(key) && typed.length < slots().length) {
+            typed.push(key);
+        }
+
+        render();
+    };
+
+    kraepelin.addEventListener('click', (event) => {
+        const key = event.target.closest('[data-key]')?.dataset.key;
+
+        if (key) {
+            press(key);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (isRunning && (/^[0-9]$/.test(event.key) || event.key === 'Backspace')) {
+            event.preventDefault();
+            press(event.key);
+        }
+    });
+
+    window.addEventListener('beforeunload', (event) => {
+        if (isRunning) {
+            event.preventDefault();
+        }
+    });
+
+    kraepelin.querySelector('[data-kraepelin-start]').addEventListener('click', (event) => {
+        let count = 3;
+        event.currentTarget.hidden = true;
+        countdown.hidden = false;
+        countdown.textContent = count;
+
+        const countdownStep = setInterval(() => {
+            count -= 1;
+
+            if (count > 0) {
+                countdown.textContent = count;
+
+                return;
+            }
+
+            clearInterval(countdownStep);
+            intro.hidden = true;
+            stage.hidden = false;
+            isRunning = true;
+            startColumn(0);
+            setInterval(tick, 100);
+        }, 1000);
+    });
+
+    intro.hidden = false;
+}

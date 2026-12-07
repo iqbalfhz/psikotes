@@ -9,7 +9,7 @@ return [
     |
     | format menentukan mesinnya: 'pilihan-ganda' (soal di tabel questions,
     | wajib question_count dan duration_minutes saat tersedia), 'pelat-warna'
-    | (pelat dibuat app/ColorVision), atau 'koran' (belum ada mesinnya).
+    | (pelat dibuat app/ColorVision), atau 'koran' (lajur dibuat app/Kraepelin).
     | Tes dalam satu kategori harus berdampingan agar penomorannya konsisten.
     |
     */
@@ -59,7 +59,12 @@ return [
             'category' => 'Psikotes kerja',
             'description' => 'Menjumlahkan pasangan angka per lajur untuk melatih kecepatan, ketelitian, dan daya tahan kerja.',
             'format' => 'koran',
-            'status' => 'segera',
+            'status' => 'tersedia',
+            'digits_per_column' => 50,
+            'modes' => [
+                'singkat' => ['columns' => 10, 'seconds' => 20],
+                'sedang' => ['columns' => 20, 'seconds' => 30],
+            ],
         ],
         [
             'slug' => 'buta-warna',

@@ -42,6 +42,10 @@
     --color-danger: #b4432f;
     --color-ground: oklch(0.956 0.009 105);
 
+    /* Garis grafik: hue primary yang lebih jenuh, lolos validator skill dataviz untuk tiap mode. */
+    --color-chart: #007c59;
+    --color-chart-dark: #4bae87;
+
     --radius-box: 1rem;
     --radius-overlay: 1.25rem;
     --radius-field: 0.625rem;

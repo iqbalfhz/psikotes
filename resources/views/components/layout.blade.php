@@ -67,7 +67,7 @@
                         <li>
                             <a
                                 href="{{ route($routeName) }}"
-                                @if (request()->routeIs(...($routeName === 'tests.index' ? ['tests.*', 'color-vision.*'] : [$routeName]))) aria-current="page" @endif
+                                @if (request()->routeIs(...($routeName === 'tests.index' ? ['tests.*', 'color-vision.*', 'kraepelin.*'] : [$routeName]))) aria-current="page" @endif
                                 class="block rounded-full px-3 py-1.5 whitespace-nowrap text-gray-600 transition hover:text-gray-950 aria-[current=page]:bg-primary-100/70 aria-[current=page]:text-primary-800 dark:text-gray-400 dark:hover:text-white dark:aria-[current=page]:bg-primary-400/15 dark:aria-[current=page]:text-primary-200"
                             >
                                 {{ $label }}
