@@ -46,19 +46,19 @@ it('creates a question from the admin form', function () {
 
     $component = Livewire::test(CreateQuestion::class)
         ->fillForm([
-            'test' => 'deret-angka',
-            'body' => '4, 8, 12, 16, …',
-            'options' => ['A' => '18', 'B' => '20', 'C' => '22', 'D' => '24', 'E' => '26'],
+            'test' => 'penalaran-verbal',
+            'body' => 'Sinonim kata TEKUN adalah …',
+            'options' => ['A' => 'malas', 'B' => 'rajin', 'C' => 'cepat', 'D' => 'pintar', 'E' => 'ramah'],
             'answer' => 'B',
-            'explanation' => 'Setiap suku bertambah 4: 16 + 4 = 20.',
+            'explanation' => 'Tekun berarti rajin dan sungguh-sungguh.',
             'is_active' => true,
         ])
         ->call('create');
 
     $component->assertHasNoFormErrors()->assertRedirect();
     $question = Question::sole();
-    expect($question->test)->toBe('deret-angka')
-        ->and($question->options)->toBe(['A' => '18', 'B' => '20', 'C' => '22', 'D' => '24', 'E' => '26'])
+    expect($question->test)->toBe('penalaran-verbal')
+        ->and($question->options)->toBe(['A' => 'malas', 'B' => 'rajin', 'C' => 'cepat', 'D' => 'pintar', 'E' => 'ramah'])
         ->and($question->answer)->toBe('B')
         ->and($question->is_active)->toBeTrue();
 });
@@ -90,7 +90,7 @@ it('requires the test, question, all five options, answer key and explanation', 
     expect(Question::count())->toBe(0);
 });
 
-it('rejects a test that is not a multiple-choice test from the config', function (string $slug) {
+it('rejects a test that does not draw from the question bank', function (string $slug) {
     $this->actingAs(panelUserWith(['ViewAny:Question', 'Create:Question']));
 
     $component = Livewire::test(CreateQuestion::class)
@@ -101,4 +101,14 @@ it('rejects a test that is not a multiple-choice test from the config', function
 })->with([
     'unknown slug' => 'tes-palsu',
     'colour plate test' => 'buta-warna',
+    'generated multiple-choice test' => 'deret-angka',
 ]);
+
+it('keeps the test name on questions left over from a test that is now generated', function () {
+    $question = Question::factory()->forTest('deret-angka')->create();
+    $this->actingAs(panelUserWith(['ViewAny:Question']));
+
+    $component = Livewire::test(ListQuestions::class);
+
+    $component->assertTableColumnFormattedStateSet('test', 'Deret angka', $question);
+});

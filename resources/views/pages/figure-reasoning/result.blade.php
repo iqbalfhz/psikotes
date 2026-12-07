@@ -8,7 +8,7 @@
 
 <x-layout :title="'Hasil '.$test['name']" :description="$test['description']">
     <header class="max-w-2xl">
-        <p class="text-xs font-semibold tracking-[0.14em] text-gray-500 uppercase dark:text-gray-400">Hasil latihan · {{ $mode['questions'] }} soal, {{ $mode['minutes'] }} menit</p>
+        <p class="text-xs font-semibold tracking-[0.14em] text-gray-500 uppercase dark:text-gray-400">Hasil latihan · {{ $count }} soal, {{ $minutes }} menit</p>
         <h1 class="mt-3 text-4xl font-medium sm:text-5xl">{{ $test['name'] }}</h1>
     </header>
 
@@ -41,16 +41,16 @@
 
     @if ($isOvertime)
         <p class="mt-4 max-w-2xl text-sm font-medium text-danger dark:text-red-300">
-            Jawaban dikirim setelah batas {{ $mode['minutes'] }} menit lewat.
+            Jawaban dikirim setelah batas {{ $minutes }} menit lewat.
         </p>
     @endif
 
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href="{{ route('figure-reasoning.take', ['mode' => $modeName]) }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+        <a href="{{ route('figure-reasoning.take', ['jumlah' => $count]) }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
             Kerjakan lagi dengan soal baru
         </a>
         <a href="{{ route('figure-reasoning.show') }}" class="text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600">
-            Pilih lama latihan lain
+            Pilih jumlah soal lain
         </a>
     </div>
     <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">Hasil ini tidak disimpan. Kalau halaman ditutup, hasilnya hilang.</p>

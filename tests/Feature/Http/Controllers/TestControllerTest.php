@@ -2,33 +2,68 @@
 
 use App\Models\Question;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 /**
  * Open the take page like a visitor would and return the session token it embeds.
  */
-function startedToken(string $slug = 'deret-angka'): string
+function startedToken(string $slug = 'penalaran-verbal', int $count = 10): string
 {
-    preg_match('/name="token" value="([^"]+)"/', get("/tes/{$slug}/kerjakan")->getContent(), $matches);
+    preg_match('/name="token" value="([^"]+)"/', get("/tes/{$slug}/kerjakan?jumlah={$count}")->getContent(), $matches);
 
     return $matches[1];
 }
 
-function wrongOption(Question $question): string
+/**
+ * The answer key in page order, read from the result of an unanswered submission.
+ *
+ * @return list<string>
+ */
+function resultKeys(string $slug, string $token): array
 {
-    return collect(Question::OPTION_KEYS)->first(fn (string $key): bool => $key !== $question->answer);
+    preg_match_all('#Kunci</dt>\s*<dd[^>]*>([A-E])\.#', post("/tes/{$slug}/hasil", ['token' => $token])->getContent(), $matches);
+
+    return $matches[1];
 }
 
-it('shows the question count, duration and start link of an available test', function () {
-    Question::factory()->create();
+function otherKey(string $key): string
+{
+    return $key === 'A' ? 'B' : 'A';
+}
 
-    $response = $this->get('/tes/deret-angka');
+it('offers every length with its time limit on a generated test', function () {
+    $response = $this->get('/tes/hitung-cepat');
 
     $response->assertOk();
-    $response->assertSeeInOrder(['Jumlah soal', '10', 'Waktu', '10', 'menit']);
-    $response->assertSee('href="'.route('tests.take', 'deret-angka').'"', false);
+    $response->assertSeeInOrder(['10', 'soal', '5 menit', '20', 'soal', '10 menit', '30', 'soal', '15 menit']);
+    foreach ([10, 20, 30] as $count) {
+        $response->assertSee('href="'.route('tests.take', ['slug' => 'hitung-cepat', 'jumlah' => $count]).'"', false);
+    }
+});
+
+it('offers only the lengths a bank test has enough active questions for', function () {
+    Question::factory()->count(20)->create();
+    Question::factory()->inactive()->create();
+
+    $response = $this->get('/tes/penalaran-verbal');
+
+    $response->assertOk();
+    $response->assertSee('href="'.route('tests.take', ['slug' => 'penalaran-verbal', 'jumlah' => 20]).'"', false);
+    $response->assertDontSee('href="'.route('tests.take', ['slug' => 'penalaran-verbal', 'jumlah' => 30]).'"', false);
+});
+
+it('tells visitors when a bank test has too few active questions', function () {
+    Question::factory()->count(9)->create();
+
+    $response = $this->get('/tes/penalaran-verbal');
+
+    $response->assertOk();
+    $response->assertSee('Soal untuk tes ini belum tersedia.');
+    $response->assertDontSee('Mulai 10 soal');
 });
 
 it('returns 404 for a test that cannot be taken', function (string $uri) {
@@ -40,7 +75,7 @@ it('returns 404 for a test that cannot be taken', function (string $uri) {
 })->with([
     'unknown test' => '/tes/tidak-ada',
     'coming soon test' => '/tes/penalaran-verbal',
-    'taking a coming soon test' => '/tes/penalaran-verbal/kerjakan',
+    'taking a coming soon test' => '/tes/penalaran-verbal/kerjakan?jumlah=10',
 ]);
 
 it('returns 404 when grading a test that cannot be taken', function () {
@@ -54,89 +89,108 @@ it('returns 404 when grading a test that cannot be taken', function () {
 it('does not run a test of another format through the multiple-choice engine', function () {
     // Penalaran verbal has no dedicated route, so this request reaches the generic engine.
     config()->set('psikotes.tests.1.format', 'koran');
-    Question::factory()->forTest('penalaran-verbal')->create();
+    Question::factory()->count(10)->create();
 
-    $response = $this->get('/tes/penalaran-verbal/kerjakan');
+    $response = $this->get('/tes/penalaran-verbal/kerjakan?jumlah=10');
 
     $response->assertNotFound();
 });
 
-it('tells visitors when a test has no active questions yet', function () {
-    Question::factory()->inactive()->create();
+it('returns 404 for a length that is not offered', function (string $uri) {
+    Question::factory()->count(10)->create();
 
-    $response = $this->get('/tes/deret-angka');
+    $response = $this->get($uri);
+
+    $response->assertNotFound();
+})->with([
+    'unknown length' => '/tes/deret-angka/kerjakan?jumlah=15',
+    'no length' => '/tes/deret-angka/kerjakan',
+    'more than the bank holds' => '/tes/penalaran-verbal/kerjakan?jumlah=20',
+]);
+
+it('serves the chosen number of generated questions with a matching timer', function (string $slug, int $count, int $minutes) {
+    $response = $this->get("/tes/{$slug}/kerjakan?jumlah={$count}");
 
     $response->assertOk();
-    $response->assertSee('Soal untuk tes ini belum tersedia.');
-    $response->assertDontSee('Mulai mengerjakan');
-});
+    $response->assertSee('data-timer="'.($minutes * 60).'"', false);
+    expect(substr_count($response->getContent(), '<fieldset>'))->toBe($count)
+        ->and(substr_count($response->getContent(), 'type="radio"'))->toBe($count * 5);
+})->with([
+    'number series, 10' => ['deret-angka', 10, 10],
+    'number series, 30' => ['deret-angka', 30, 30],
+    'quick arithmetic, 20' => ['hitung-cepat', 20, 10],
+]);
 
-it('sends visitors back to the introduction when there is nothing to take', function () {
-    Question::factory()->inactive()->create();
-
-    $response = $this->get('/tes/deret-angka/kerjakan');
-
-    $response->assertRedirect('/tes/deret-angka');
-});
-
-it('serves the configured number of active questions from the requested test only', function () {
+it('serves the chosen number of active questions from the requested bank test only', function () {
     Question::factory()->count(12)->create();
-    Question::factory()->inactive()->create(['body' => 'NONAKTIF, 1, 2, …']);
-    Question::factory()->forTest('penalaran-verbal')->create(['body' => 'TES-LAIN, 1, 2, …']);
+    Question::factory()->inactive()->create(['body' => 'NONAKTIF']);
+    Question::factory()->forTest('deret-angka')->create(['body' => 'TES-LAIN']);
 
-    $response = $this->get('/tes/deret-angka/kerjakan');
+    $response = $this->get('/tes/penalaran-verbal/kerjakan?jumlah=10');
 
     $response->assertOk();
+    $response->assertSee('data-timer="480"', false);
     expect(substr_count($response->getContent(), '<fieldset>'))->toBe(10);
     $response->assertDontSee('NONAKTIF');
     $response->assertDontSee('TES-LAIN');
 });
 
-it('uses every active question when fewer exist than the configured count', function () {
-    Question::factory()->count(3)->create();
+it('keeps keys, explanations and the session data out of the take page', function (string $slug) {
+    Question::factory()->count(10)->create(['explanation' => 'PEMBAHASAN-RAHASIA']);
 
-    $response = $this->get('/tes/deret-angka/kerjakan');
-
-    $response->assertOk();
-    expect(substr_count($response->getContent(), '<fieldset>'))->toBe(3);
-});
-
-it('keeps explanations and the session data out of the take page', function () {
-    Question::factory()->create(['explanation' => 'PEMBAHASAN-RAHASIA']);
-
-    $response = $this->get('/tes/deret-angka/kerjakan');
+    $response = $this->get("/tes/{$slug}/kerjakan?jumlah=10");
 
     $response->assertOk();
     $response->assertDontSee('PEMBAHASAN-RAHASIA');
+    $response->assertDontSee('Kunci');
+    $response->assertDontSee('Setiap suku');
     $response->assertDontSee('started_at');
-});
+})->with(['bank' => 'penalaran-verbal', 'generated' => 'deret-angka']);
 
-it('scores correct, wrong and unanswered questions and shows every explanation', function () {
-    [$correct, $wrong, $skipped] = Question::factory()->count(3)->sequence(
-        ['explanation' => 'Pembahasan soal benar.'],
-        ['explanation' => 'Pembahasan soal salah.'],
-        ['explanation' => 'Pembahasan soal kosong.'],
-    )->create();
-    $token = startedToken();
+it('scores correct, wrong and unanswered questions and explains each one', function (string $slug) {
+    Question::factory()->count(10)->sequence(fn ($sequence): array => ['explanation' => 'Pembahasan nomor '.($sequence->index + 1).'.'])->create();
+    $token = startedToken($slug);
+    $keys = resultKeys($slug, $token);
 
-    $response = $this->post('/tes/deret-angka/hasil', [
+    $response = $this->post("/tes/{$slug}/hasil", [
         'token' => $token,
-        'answers' => [
-            $correct->id => $correct->answer,
-            $wrong->id => wrongOption($wrong),
-        ],
+        'answers' => [0 => $keys[0], 1 => otherKey($keys[1])],
     ]);
 
     $response->assertOk();
-    $response->assertSee('/ 3');
-    $response->assertSeeInOrder(['Benar', '1', 'Salah', '1', 'Tidak dijawab', '1', 'Waktu pengerjaan']);
-    $response->assertSee('Pembahasan soal benar.');
-    $response->assertSee('Pembahasan soal salah.');
-    $response->assertSee('Pembahasan soal kosong.');
+    $response->assertSeeInOrder(['Pembahasan', 'Benar</span>', 'Salah</span>', 'Tidak dijawab</span>'], false);
+    expect($keys)->toHaveCount(10)
+        ->and($response->getContent())
+        ->toMatch('#text-7xl[^>]*>1</span>#')
+        ->toMatch('#Benar</dt>\s*<dd[^>]*>1</dd>#')
+        ->toMatch('#Salah</dt>\s*<dd[^>]*>1</dd>#')
+        ->toMatch('#Tidak dijawab</dt>\s*<dd[^>]*>8</dd>#')
+        ->and(substr_count($response->getContent(), 'leading-relaxed text-gray-700'))->toBe(10);
+})->with(['bank' => 'penalaran-verbal', 'number series' => 'deret-angka', 'quick arithmetic' => 'hitung-cepat']);
+
+it('keeps each answer on its own question when a bank question is deleted during the session', function () {
+    $questions = Question::factory()->count(10)->sequence(fn ($sequence): array => ['body' => 'SOAL-'.$sequence->index])->create();
+    $html = get('/tes/penalaran-verbal/kerjakan?jumlah=10')->getContent();
+    preg_match('/name="token" value="([^"]+)"/', $html, $token);
+    preg_match_all('/SOAL-\d+/', $html, $bodies);
+    $first = $questions->firstWhere('body', $bodies[0][0]);
+    $second = $questions->firstWhere('body', $bodies[0][1]);
+    $first->delete();
+
+    $response = $this->post('/tes/penalaran-verbal/hasil', [
+        'token' => $token[1],
+        'answers' => [0 => $first->answer, 1 => $second->answer],
+    ]);
+
+    $response->assertOk();
+    expect($response->getContent())
+        ->toMatch('#/ 9</span>#')
+        ->toMatch('#Benar</dt>\s*<dd[^>]*>1</dd>#')
+        ->toMatch('#Tidak dijawab</dt>\s*<dd[^>]*>8</dd>#');
 });
 
 it('grades without writing anything to the database', function () {
-    $question = Question::factory()->create();
+    Question::factory()->count(10)->create();
     $token = startedToken();
     $writes = [];
     DB::listen(function (QueryExecuted $query) use (&$writes): void {
@@ -145,18 +199,13 @@ it('grades without writing anything to the database', function () {
         }
     });
 
-    $response = $this->post('/tes/deret-angka/hasil', [
-        'token' => $token,
-        'answers' => [$question->id => $question->answer],
-    ]);
+    $response = $this->post('/tes/penalaran-verbal/hasil', ['token' => $token, 'answers' => ['A', 'B']]);
 
     $response->assertOk();
     expect($writes)->toBe([]);
 });
 
 it('sends a tampered token back to the introduction with a message', function () {
-    Question::factory()->create();
-
     $response = $this->post('/tes/deret-angka/hasil', ['token' => 'bukan-token-asli']);
 
     $response->assertRedirect('/tes/deret-angka');
@@ -164,54 +213,50 @@ it('sends a tampered token back to the introduction with a message', function ()
 });
 
 it('rejects a token that was issued for another test', function () {
-    config()->set('psikotes.tests.1', [
-        ...config('psikotes.tests.1'),
-        'status' => 'tersedia',
-        'question_count' => 10,
-        'duration_minutes' => 10,
-    ]);
-    Question::factory()->forTest('penalaran-verbal')->create();
-    Question::factory()->create();
-    $verbalToken = startedToken('penalaran-verbal');
+    $response = $this->post('/tes/hitung-cepat/hasil', ['token' => startedToken('deret-angka')]);
 
-    $response = $this->post('/tes/deret-angka/hasil', ['token' => $verbalToken]);
+    $response->assertRedirect('/tes/hitung-cepat');
+    $response->assertSessionHas('status');
+});
+
+it('rejects a token with a length the test does not offer', function () {
+    $token = Crypt::encryptString(json_encode(['test' => 'deret-angka', 'count' => 25, 'seed' => 1, 'started_at' => now()->getTimestamp()]));
+
+    $response = $this->post('/tes/deret-angka/hasil', ['token' => $token]);
 
     $response->assertRedirect('/tes/deret-angka');
     $response->assertSessionHas('status');
 });
 
 it('rejects an answer outside A to E', function () {
-    $question = Question::factory()->create();
-    $token = startedToken();
-
     $response = $this->post('/tes/deret-angka/hasil', [
-        'token' => $token,
-        'answers' => [$question->id => 'F'],
+        'token' => startedToken('deret-angka'),
+        'answers' => ['F'],
     ]);
 
-    $response->assertSessionHasErrors("answers.{$question->id}");
+    $response->assertSessionHasErrors('answers.0');
 });
 
-it('reports the time taken and flags a submission after the time limit', function () {
+it('reports the time taken and flags a submission after the time limit of the chosen length', function () {
     $this->freezeTime();
-    Question::factory()->create();
-    $token = startedToken();
+    $token = startedToken('hitung-cepat', 20);
     $this->travel(11)->minutes();
 
-    $response = $this->post('/tes/deret-angka/hasil', ['token' => $token]);
+    $response = $this->post('/tes/hitung-cepat/hasil', ['token' => $token]);
 
     $response->assertOk();
+    $response->assertSee('20 soal, 10 menit');
     $response->assertSee('11 menit 0 detik');
     $response->assertSee('Jawaban dikirim setelah batas 10 menit lewat.');
+    $response->assertSee('href="'.route('tests.take', ['slug' => 'hitung-cepat', 'jumlah' => 20]).'"', false);
 });
 
 it('does not flag a submission within the time limit', function () {
     $this->freezeTime();
-    Question::factory()->create();
-    $token = startedToken();
+    $token = startedToken('hitung-cepat', 20);
     $this->travel(9)->minutes();
 
-    $response = $this->post('/tes/deret-angka/hasil', ['token' => $token]);
+    $response = $this->post('/tes/hitung-cepat/hasil', ['token' => $token]);
 
     $response->assertOk();
     $response->assertSee('9 menit 0 detik');
@@ -219,8 +264,6 @@ it('does not flag a submission within the time limit', function () {
 });
 
 it('keeps Daftar tes marked in the navigation on a test page', function () {
-    Question::factory()->create();
-
     $response = $this->get('/tes/deret-angka');
 
     $response->assertOk();

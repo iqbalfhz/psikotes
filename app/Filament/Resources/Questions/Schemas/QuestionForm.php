@@ -27,7 +27,7 @@ class QuestionForm
                             ->required(),
                         Textarea::make('body')
                             ->label('Isi soal')
-                            ->helperText('Untuk deret angka, tulis deretnya lalu akhiri dengan "…", misalnya 3, 7, 11, 15, …')
+                            ->helperText('Akhiri bagian yang dikosongkan dengan "…", misalnya Sinonim kata CERMAT adalah … atau DOKTER : RUMAH SAKIT = GURU : …')
                             ->rows(2)
                             ->required(),
                     ]),

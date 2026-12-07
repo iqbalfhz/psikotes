@@ -1,5 +1,8 @@
 <?php
 
+use App\Arithmetic\QuestionGenerator as ArithmeticGenerator;
+use App\NumberSeries\QuestionGenerator as NumberSeriesGenerator;
+
 return [
 
     /*
@@ -7,10 +10,11 @@ return [
     | Daftar tes
     |--------------------------------------------------------------------------
     |
-    | format menentukan mesinnya: 'pilihan-ganda' (soal di tabel questions,
-    | wajib question_count dan duration_minutes saat tersedia), 'pelat-warna'
-    | (pelat dibuat app/ColorVision), 'koran' (lajur dibuat app/Kraepelin), atau
-    | 'gambar' (soal gambar dibuat app/FigureReasoning).
+    | format menentukan mesinnya: 'pilihan-ganda' (soal teks A–E, dari tabel
+    | questions atau dari kelas di 'generator'), 'pelat-warna' (pelat dibuat
+    | app/ColorVision), 'koran' (lajur dibuat app/Kraepelin), atau 'gambar'
+    | (soal gambar dibuat app/FigureReasoning). 'lengths' berisi pilihan jumlah
+    | soal => menit untuk 'pilihan-ganda' dan 'gambar'.
     | Tes dalam satu kategori harus berdampingan agar penomorannya konsisten.
     |
     */
@@ -23,8 +27,8 @@ return [
             'description' => 'Temukan pola pada urutan bilangan, lalu tentukan angka berikutnya.',
             'format' => 'pilihan-ganda',
             'status' => 'tersedia',
-            'question_count' => 10,
-            'duration_minutes' => 10,
+            'generator' => NumberSeriesGenerator::class,
+            'lengths' => [10 => 10, 20 => 20, 30 => 30],
         ],
         [
             'slug' => 'penalaran-verbal',
@@ -33,8 +37,7 @@ return [
             'description' => 'Sinonim, antonim, dan analogi kata dalam bahasa Indonesia.',
             'format' => 'pilihan-ganda',
             'status' => 'tersedia',
-            'question_count' => 10,
-            'duration_minutes' => 8,
+            'lengths' => [10 => 8, 20 => 16, 30 => 24],
         ],
         [
             'slug' => 'penalaran-gambar',
@@ -43,10 +46,7 @@ return [
             'description' => 'Lengkapi pola dan urutan bentuk yang hilang.',
             'format' => 'gambar',
             'status' => 'tersedia',
-            'modes' => [
-                'singkat' => ['questions' => 10, 'minutes' => 10],
-                'lengkap' => ['questions' => 15, 'minutes' => 12],
-            ],
+            'lengths' => [10 => 10, 20 => 20, 30 => 30],
         ],
         [
             'slug' => 'hitung-cepat',
@@ -55,8 +55,8 @@ return [
             'description' => 'Soal aritmetika dasar yang dikerjakan dengan batas waktu.',
             'format' => 'pilihan-ganda',
             'status' => 'tersedia',
-            'question_count' => 10,
-            'duration_minutes' => 5,
+            'generator' => ArithmeticGenerator::class,
+            'lengths' => [10 => 5, 20 => 10, 30 => 15],
         ],
         [
             'slug' => 'tes-koran',

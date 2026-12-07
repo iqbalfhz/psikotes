@@ -41,7 +41,7 @@ class QuestionResource extends Resource
     }
 
     /**
-     * Multiple-choice test names keyed by slug, read from config/psikotes.php.
+     * Names keyed by slug of the multiple-choice tests that draw from this bank; generated tests are left out.
      *
      * @return array<string, string>
      */
@@ -49,6 +49,7 @@ class QuestionResource extends Resource
     {
         return collect(config('psikotes.tests'))
             ->where('format', 'pilihan-ganda')
+            ->whereNull('generator')
             ->pluck('name', 'slug')
             ->all();
     }

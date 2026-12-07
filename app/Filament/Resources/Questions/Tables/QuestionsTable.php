@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Questions\Tables;
 
-use App\Filament\Resources\Questions\QuestionResource;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -16,7 +15,8 @@ class QuestionsTable
 {
     public static function configure(Table $table): Table
     {
-        $testOptions = QuestionResource::testOptions();
+        // Every multiple-choice test, so rows left over from a test that is now generated keep their name.
+        $testOptions = collect(config('psikotes.tests'))->where('format', 'pilihan-ganda')->pluck('name', 'slug')->all();
 
         return $table
             ->columns([

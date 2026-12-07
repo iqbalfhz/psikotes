@@ -10,9 +10,9 @@ use function Pest\Laravel\post;
 /**
  * Open a session like a visitor would and return its token.
  */
-function figureReasoningToken(string $mode = 'singkat'): string
+function figureReasoningToken(int $count = 10): string
 {
-    preg_match('/name="token" value="([^"]+)"/', get("/tes/penalaran-gambar/kerjakan?mode={$mode}")->getContent(), $matches);
+    preg_match('/name="token" value="([^"]+)"/', get("/tes/penalaran-gambar/kerjakan?jumlah={$count}")->getContent(), $matches);
 
     return $matches[1];
 }
@@ -29,17 +29,18 @@ function figureReasoningKeys(string $token): array
     return $matches[1];
 }
 
-it('offers both lengths on the introduction page', function () {
+it('offers every length on the introduction page', function () {
     $response = $this->get('/tes/penalaran-gambar');
 
     $response->assertOk();
-    $response->assertSeeInOrder(['Singkat', '10 soal, 10 menit', 'Lengkap', '15 soal, 12 menit']);
-    $response->assertSee('href="'.route('figure-reasoning.take', ['mode' => 'singkat']).'"', false);
-    $response->assertSee('href="'.route('figure-reasoning.take', ['mode' => 'lengkap']).'"', false);
+    $response->assertSeeInOrder(['10', 'soal', '10 menit', '20', 'soal', '20 menit', '30', 'soal', '30 menit']);
+    foreach ([10, 20, 30] as $count) {
+        $response->assertSee('href="'.route('figure-reasoning.take', ['jumlah' => $count]).'"', false);
+    }
 });
 
-it('shows as many questions with five drawn options as the chosen length has', function (string $mode, int $questions, int $minutes) {
-    $response = $this->get("/tes/penalaran-gambar/kerjakan?mode={$mode}");
+it('shows as many questions with five drawn options as the chosen length has', function (int $questions, int $minutes) {
+    $response = $this->get("/tes/penalaran-gambar/kerjakan?jumlah={$questions}");
 
     $response->assertOk();
     $response->assertSee('data-timer="'.($minutes * 60).'"', false);
@@ -47,12 +48,12 @@ it('shows as many questions with five drawn options as the chosen length has', f
         ->and(substr_count($response->getContent(), 'type="radio"'))->toBe($questions * 5)
         ->and(substr_count($response->getContent(), 'viewBox="0 0 100 100"'))->toBeGreaterThan($questions * 5);
 })->with([
-    'short' => ['singkat', 10, 10],
-    'full' => ['lengkap', 15, 12],
+    'ten' => [10, 10],
+    'thirty' => [30, 30],
 ]);
 
 it('does not reveal the key or the explanation before the answers are sent', function () {
-    $response = $this->get('/tes/penalaran-gambar/kerjakan?mode=lengkap');
+    $response = $this->get('/tes/penalaran-gambar/kerjakan?jumlah=30');
 
     $response->assertOk();
     $response->assertDontSee('Kunci');
@@ -65,7 +66,7 @@ it('returns 404 for a length that does not exist', function (string $query) {
     $response = $this->get("/tes/penalaran-gambar/kerjakan{$query}");
 
     $response->assertNotFound();
-})->with(['unknown length' => '?mode=lama', 'no length' => '']);
+})->with(['unknown length' => '?jumlah=15', 'no length' => '']);
 
 it('returns 404 while the figure reasoning test is not available', function () {
     config()->set('psikotes.tests.2.status', 'segera');
@@ -129,7 +130,7 @@ it('sends a tampered token back to the introduction with a message', function ()
 });
 
 it('rejects a complete session token that belongs to another test', function () {
-    $token = Crypt::encryptString(json_encode(['test' => 'tes-koran', 'mode' => 'singkat', 'seed' => 1, 'started_at' => now()->getTimestamp()]));
+    $token = Crypt::encryptString(json_encode(['test' => 'tes-koran', 'count' => 10, 'seed' => 1, 'started_at' => now()->getTimestamp()]));
 
     $response = $this->post('/tes/penalaran-gambar/hasil', ['token' => $token]);
 

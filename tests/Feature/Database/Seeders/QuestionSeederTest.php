@@ -3,18 +3,31 @@
 use App\Models\Question;
 use Database\Seeders\QuestionSeeder;
 
-it('seeds enough active questions for every available multiple-choice test', function () {
-    $availableTests = collect(config('psikotes.tests'))
+it('seeds enough active questions for the longest session of every available question bank test', function () {
+    $bankTests = collect(config('psikotes.tests'))
         ->where('format', 'pilihan-ganda')
-        ->where('status', 'tersedia');
+        ->where('status', 'tersedia')
+        ->whereNull('generator');
 
     $this->seed(QuestionSeeder::class);
 
-    expect($availableTests)->not->toBeEmpty();
-    foreach ($availableTests as $test) {
+    expect($bankTests)->not->toBeEmpty();
+    foreach ($bankTests as $test) {
         expect(Question::active()->forTest($test['slug'])->count())
-            ->toBeGreaterThanOrEqual($test['question_count'], $test['slug']);
+            ->toBeGreaterThanOrEqual(max(array_keys($test['lengths'])), $test['slug']);
     }
+});
+
+it('seeds no rows for tests whose questions are generated', function () {
+    $this->seed(QuestionSeeder::class);
+
+    expect(Question::whereIn('test', collect(config('psikotes.tests'))->whereNotNull('generator')->pluck('slug'))->count())->toBe(0);
+});
+
+it('never seeds the same question twice', function () {
+    $this->seed(QuestionSeeder::class);
+
+    expect(Question::pluck('body')->duplicates())->toBeEmpty();
 });
 
 it('gives every seeded question five distinct options, a valid key and an explanation', function () {

@@ -34,20 +34,19 @@ class FigureReasoningTestController extends Controller
     public function take(Request $request): View
     {
         $test = $this->test();
-        $modeName = $request->query('mode');
+        $count = $request->integer('jumlah');
 
-        abort_unless(is_string($modeName) && isset($test['modes'][$modeName]), 404);
+        abort_unless(isset($test['lengths'][$count]), 404);
 
-        $mode = $test['modes'][$modeName];
         $seed = (new Randomizer)->getInt(1, PHP_INT_MAX);
 
         return view('pages.figure-reasoning.take', [
             'test' => $test,
-            'mode' => $mode,
-            'questions' => QuestionGenerator::questions($seed, $mode['questions']),
+            'minutes' => $test['lengths'][$count],
+            'questions' => QuestionGenerator::questions($seed, $count),
             'token' => Crypt::encryptString(json_encode([
                 'test' => self::SLUG,
-                'mode' => $modeName,
+                'count' => $count,
                 'seed' => $seed,
                 'started_at' => now()->getTimestamp(),
             ])),
@@ -67,28 +66,28 @@ class FigureReasoningTestController extends Controller
                 ->with('status', 'Sesi tes tidak valid atau sudah kedaluwarsa. Silakan mulai lagi.');
         }
 
-        $mode = $test['modes'][$session['mode']];
+        $minutes = $test['lengths'][$session['count']];
         $answers = $request->validated('answers', []);
-        $results = collect(QuestionGenerator::questions($session['seed'], $mode['questions']))
+        $results = collect(QuestionGenerator::questions($session['seed'], $session['count']))
             ->map(fn (array $question, int $index): array => $question + ['chosen' => $answers[$index] ?? null]);
         $elapsedSeconds = max(0, now()->getTimestamp() - $session['started_at']);
 
         return view('pages.figure-reasoning.result', [
             'test' => $test,
-            'modeName' => $session['mode'],
-            'mode' => $mode,
+            'count' => $session['count'],
+            'minutes' => $minutes,
             'results' => $results,
             'correctCount' => $results->filter(fn (array $result): bool => $result['chosen'] === $result['answer'])->count(),
             'unansweredCount' => $results->whereNull('chosen')->count(),
             'elapsedSeconds' => $elapsedSeconds,
-            'isOvertime' => $elapsedSeconds > $mode['minutes'] * 60 + self::SUBMIT_GRACE_SECONDS,
+            'isOvertime' => $elapsedSeconds > $minutes * 60 + self::SUBMIT_GRACE_SECONDS,
         ]);
     }
 
     /**
      * The figure reasoning test from config/psikotes.php, or 404 while it is not available.
      *
-     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, modes: array<string, array{questions: int, minutes: int}>}
+     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, lengths: array<int, int>}
      */
     private function test(): array
     {
@@ -100,8 +99,8 @@ class FigureReasoningTestController extends Controller
     }
 
     /**
-     * @param  array{modes: array<string, array{questions: int, minutes: int}>}  $test
-     * @return array{test: string, mode: string, seed: int, started_at: int}|null
+     * @param  array{lengths: array<int, int>}  $test
+     * @return array{test: string, count: int, seed: int, started_at: int}|null
      */
     private function decodeToken(string $token, array $test): ?array
     {
@@ -113,7 +112,7 @@ class FigureReasoningTestController extends Controller
 
         $isValid = is_array($session)
             && ($session['test'] ?? null) === self::SLUG
-            && isset($test['modes'][$session['mode'] ?? ''], $session['seed'], $session['started_at']);
+            && isset($test['lengths'][$session['count'] ?? 0], $session['seed'], $session['started_at']);
 
         return $isValid ? $session : null;
     }

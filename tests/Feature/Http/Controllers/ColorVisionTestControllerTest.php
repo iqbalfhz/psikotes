@@ -134,8 +134,8 @@ it('sends a tampered token back to the introduction with a message', function ()
 });
 
 it('rejects a token issued by the multiple-choice test', function () {
-    Question::factory()->create();
-    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/deret-angka/kerjakan')->getContent(), $matches);
+    Question::factory()->count(10)->create();
+    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/penalaran-verbal/kerjakan?jumlah=10')->getContent(), $matches);
 
     $response = $this->post('/tes/buta-warna/hasil', ['token' => $matches[1]]);
 

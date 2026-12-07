@@ -8,14 +8,12 @@ use Illuminate\Database\Seeder;
 class QuestionSeeder extends Seeder
 {
     /**
-     * Seed the starter questions of every multiple-choice test; safe to run more than once.
+     * Seed the question bank tests; tests with a generator in config/psikotes.php need no rows. Safe to run more than once.
      */
     public function run(): void
     {
         $questionSets = [
-            'deret-angka' => $this->numberSeries(),
             'penalaran-verbal' => $this->verbalReasoning(),
-            'hitung-cepat' => $this->quickArithmetic(),
         ];
 
         foreach ($questionSets as $test => $questions) {
@@ -34,7 +32,7 @@ class QuestionSeeder extends Seeder
     }
 
     /**
-     * Five synonyms, five antonyms and five analogies with a single defensible answer each.
+     * Twenty synonyms, twenty antonyms and twenty analogies with a single defensible answer each.
      *
      * @return list<array{0: string, 1: list<string>, 2: string, 3: string}>
      */
@@ -46,66 +44,61 @@ class QuestionSeeder extends Seeder
             ['Sinonim kata AKURAT adalah …', ['tepat', 'cepat', 'rapi', 'lengkap', 'jelas'], 'A', 'Akurat berarti teliti dan tepat benar.'],
             ['Sinonim kata NISCAYA adalah …', ['mungkin', 'jarang', 'segera', 'sering', 'pasti'], 'E', 'Niscaya berarti tentu atau pasti, misalnya "kalau rajin berlatih, niscaya hasilnya membaik".'],
             ['Sinonim kata KONTRIBUSI adalah …', ['hambatan', 'keuntungan', 'sumbangan', 'kerja sama', 'tanggung jawab'], 'C', 'Kontribusi berarti sumbangan, baik berupa uang, tenaga, maupun gagasan.'],
+            ['Sinonim kata KUKUH adalah …', ['teguh', 'rapuh', 'kaku', 'lembut', 'tinggi'], 'A', 'Kukuh berarti kuat dan tidak mudah goyah; padanannya teguh.'],
+            ['Sinonim kata ANTUSIAS adalah …', ['cemas', 'bersemangat', 'ragu', 'tenang', 'bosan'], 'B', 'Antusias berarti bergairah atau sangat bersemangat terhadap sesuatu.'],
+            ['Sinonim kata LAZIM adalah …', ['langka', 'aneh', 'biasa', 'baru', 'resmi'], 'C', 'Lazim berarti sudah biasa atau umum dilakukan. Lawannya langka dan aneh.'],
+            ['Sinonim kata SAHIH adalah …', ['palsu', 'lengkap', 'lama', 'valid', 'tegas'], 'D', 'Sahih berarti sah, benar, dan dapat dipertanggungjawabkan; padanannya valid.'],
+            ['Sinonim kata RAMPUNG adalah …', ['mulai', 'tertunda', 'gagal', 'kacau', 'selesai'], 'E', 'Rampung berarti selesai atau tuntas dikerjakan.'],
+            ['Sinonim kata MUFAKAT adalah …', ['kesepakatan', 'perselisihan', 'pertemuan', 'perdebatan', 'pengumuman'], 'A', 'Mufakat berarti kesepakatan yang dicapai bersama, seperti dalam "musyawarah untuk mufakat".'],
+            ['Sinonim kata KOMPETEN adalah …', ['ceroboh', 'cakap', 'sombong', 'pemula', 'rajin'], 'B', 'Kompeten berarti cakap atau mampu mengerjakan sesuatu sesuai keahliannya. Rajin berarti giat, belum tentu cakap.'],
+            ['Sinonim kata EVALUASI adalah …', ['perencanaan', 'pelaksanaan', 'penilaian', 'pengumpulan', 'pelaporan'], 'C', 'Evaluasi berarti penilaian, misalnya menilai hasil kerja setelah sebuah proyek selesai.'],
+            ['Sinonim kata KREDIBEL adalah …', ['terkenal', 'berpengalaman', 'berpendidikan', 'dapat dipercaya', 'kaya'], 'D', 'Kredibel berarti dapat dipercaya. Orang terkenal atau berpengalaman belum tentu kredibel.'],
+            ['Sinonim kata GIGIH adalah …', ['malas', 'mudah menyerah', 'ceria', 'teliti', 'ulet'], 'E', 'Gigih berarti teguh dan tidak mudah menyerah dalam berusaha; padanannya ulet.'],
+            ['Sinonim kata FIKTIF adalah …', ['rekaan', 'nyata', 'sejarah', 'lucu', 'populer'], 'A', 'Fiktif berarti bersifat rekaan atau khayalan, tidak benar-benar terjadi.'],
+            ['Sinonim kata KOMPREHENSIF adalah …', ['singkat', 'menyeluruh', 'sebagian', 'rumit', 'terbatas'], 'B', 'Komprehensif berarti luas dan lengkap, mencakup semua bagian; padanannya menyeluruh.'],
+            ['Sinonim kata REVISI adalah …', ['penghapusan', 'pengesahan', 'perbaikan', 'penerbitan', 'pembatalan'], 'C', 'Revisi berarti peninjauan kembali untuk perbaikan, misalnya revisi laporan.'],
+            ['Sinonim kata ESENSIAL adalah …', ['tambahan', 'mewah', 'langka', 'pokok', 'opsional'], 'D', 'Esensial berarti mendasar atau sangat perlu; padanannya pokok. Tambahan dan opsional justru kebalikannya.'],
+            ['Sinonim kata LUGAS adalah …', ['berbelit-belit', 'kasar', 'sopan', 'panjang', 'apa adanya'], 'E', 'Lugas berarti langsung pada pokoknya, apa adanya, dan tidak berbelit-belit.'],
             ['Antonim kata EFISIEN adalah …', ['hemat', 'tepat', 'boros', 'cermat', 'ringkas'], 'C', 'Efisien berarti tepat guna, tidak membuang waktu, tenaga, atau biaya. Lawannya boros.'],
             ['Antonim kata MAYOR adalah …', ['minor', 'utama', 'mayoritas', 'umum', 'pokok'], 'A', 'Mayor berarti besar atau utama. Lawannya minor, yang berarti kecil atau kurang penting.'],
             ['Antonim kata KONKRET adalah …', ['nyata', 'jelas', 'padat', 'khusus', 'abstrak'], 'E', 'Konkret berarti nyata dan berwujud. Lawannya abstrak, yang berarti tidak berwujud.'],
             ['Antonim kata SEMENTARA adalah …', ['darurat', 'permanen', 'singkat', 'sebentar', 'sesaat'], 'B', 'Sementara berarti tidak tetap atau untuk sementara waktu. Lawannya permanen, yang berarti tetap.'],
             ['Antonim kata AMATIR adalah …', ['pemula', 'sukarela', 'awam', 'profesional', 'peserta'], 'D', 'Amatir berarti melakukan sesuatu sebagai kegemaran, bukan sebagai mata pencaharian. Lawannya profesional.'],
+            ['Antonim kata OPTIMISTIS adalah …', ['pesimistis', 'yakin', 'gembira', 'realistis', 'tegas'], 'A', 'Optimistis berarti selalu berpengharapan baik. Lawannya pesimistis, yaitu selalu mengira hasilnya akan buruk.'],
+            ['Antonim kata SPORADIS adalah …', ['jarang', 'rutin', 'acak', 'singkat', 'langka'], 'B', 'Sporadis berarti terjadi sesekali dan tidak tentu. Lawannya rutin, yaitu terjadi secara teratur.'],
+            ['Antonim kata MAKMUR adalah …', ['kaya', 'sejahtera', 'melarat', 'subur', 'ramai'], 'C', 'Makmur berarti serba berkecukupan. Lawannya melarat, yang berarti sangat miskin.'],
+            ['Antonim kata STATIS adalah …', ['diam', 'tetap', 'kaku', 'dinamis', 'tenang'], 'D', 'Statis berarti tidak bergerak atau tidak berubah. Lawannya dinamis, yang berarti terus bergerak dan berubah.'],
+            ['Antonim kata IMPOR adalah …', ['dagang', 'pajak', 'bea', 'barang', 'ekspor'], 'E', 'Impor berarti memasukkan barang dari luar negeri. Lawannya ekspor, yaitu mengirim barang ke luar negeri.'],
+            ['Antonim kata SKEPTIS adalah …', ['yakin', 'ragu', 'curiga', 'kritis', 'acuh'], 'A', 'Skeptis berarti kurang percaya atau ragu-ragu. Lawannya yakin.'],
+            ['Antonim kata RAMAI adalah …', ['padat', 'sepi', 'riuh', 'meriah', 'sesak'], 'B', 'Ramai berarti banyak orang atau suara. Lawannya sepi. Riuh dan meriah justru sepadan dengan ramai.'],
+            ['Antonim kata LONGGAR adalah …', ['lebar', 'luas', 'ketat', 'santai', 'renggang'], 'C', 'Longgar berarti tidak sempit atau tidak kencang. Lawannya ketat.'],
+            ['Antonim kata PASIF adalah …', ['diam', 'malas', 'lambat', 'aktif', 'tenang'], 'D', 'Pasif berarti diam saja dan tidak berinisiatif. Lawannya aktif.'],
+            ['Antonim kata MODERN adalah …', ['baru', 'canggih', 'mutakhir', 'praktis', 'kuno'], 'E', 'Modern berarti terbaru atau sesuai zaman. Lawannya kuno.'],
+            ['Antonim kata VERTIKAL adalah …', ['mendatar', 'tegak', 'miring', 'tinggi', 'lurus'], 'A', 'Vertikal berarti tegak lurus dari bawah ke atas. Lawannya mendatar atau horizontal.'],
+            ['Antonim kata SURPLUS adalah …', ['untung', 'defisit', 'laba', 'sisa', 'modal'], 'B', 'Surplus berarti kelebihan, misalnya pendapatan melebihi pengeluaran. Lawannya defisit, yaitu kekurangan.'],
+            ['Antonim kata ABADI adalah …', ['kekal', 'langgeng', 'fana', 'lama', 'tua'], 'C', 'Abadi berarti kekal dan tidak berkesudahan. Lawannya fana, yang berarti tidak kekal.'],
+            ['Antonim kata OTOMATIS adalah …', ['mesin', 'cepat', 'mekanis', 'manual', 'listrik'], 'D', 'Otomatis berarti bekerja dengan sendirinya. Lawannya manual, yang berarti dikerjakan dengan tangan.'],
+            ['Antonim kata INTERNAL adalah …', ['dalam', 'pribadi', 'rahasia', 'sendiri', 'eksternal'], 'E', 'Internal berarti dari dalam atau menyangkut bagian dalam. Lawannya eksternal, yaitu dari luar.'],
             ['DOKTER : RUMAH SAKIT = GURU : …', ['murid', 'buku', 'pelajaran', 'sekolah', 'kapur'], 'D', 'Rumah sakit adalah tempat dokter bekerja. Tempat guru bekerja adalah sekolah.'],
             ['AIR : HAUS = MAKANAN : …', ['lapar', 'kenyang', 'piring', 'minum', 'sehat'], 'A', 'Air menghilangkan rasa haus. Makanan menghilangkan rasa lapar.'],
             ['PENA : MENULIS = GUNTING : …', ['kertas', 'tajam', 'menjahit', 'menggambar', 'memotong'], 'E', 'Pena adalah alat untuk menulis. Gunting adalah alat untuk memotong.'],
             ['JAM : WAKTU = TERMOMETER : …', ['panas', 'demam', 'suhu', 'raksa', 'cuaca'], 'C', 'Jam adalah alat untuk mengukur waktu. Termometer adalah alat untuk mengukur suhu.'],
             ['PADI : PETANI = IKAN : …', ['laut', 'nelayan', 'jala', 'perahu', 'pasar'], 'B', 'Padi dihasilkan oleh petani. Ikan ditangkap oleh nelayan.'],
-        ];
-    }
-
-    /**
-     * Mental arithmetic written with Indonesian notation (× and : for division, decimal comma).
-     *
-     * @return list<array{0: string, 1: list<string>, 2: string, 3: string}>
-     */
-    private function quickArithmetic(): array
-    {
-        return [
-            ['48 + 37 = …', ['75', '83', '85', '86', '95'], 'C', '48 + 30 = 78, lalu 78 + 7 = 85.'],
-            ['125 − 68 = …', ['57', '63', '67', '73', '83'], 'A', '125 − 70 = 55, lalu tambahkan kembali 2: 55 + 2 = 57.'],
-            ['14 × 6 = …', ['64', '74', '76', '80', '84'], 'E', '10 × 6 = 60 dan 4 × 6 = 24, jadi 60 + 24 = 84.'],
-            ['156 : 12 = …', ['12', '13', '14', '16', '18'], 'B', '12 × 13 = 156, jadi 156 : 12 = 13.'],
-            ['25% dari 240 = …', ['24', '40', '48', '60', '96'], 'D', '25% sama dengan seperempat: 240 : 4 = 60.'],
-            ['3/4 × 64 = …', ['48', '52', '54', '56', '60'], 'A', '64 : 4 = 16, lalu 16 × 3 = 48.'],
-            ['0,5 × 86 = …', ['34', '41', '43', '46', '172'], 'C', 'Mengalikan dengan 0,5 sama dengan membagi dua: 86 : 2 = 43.'],
-            ['17 × 11 = …', ['117', '167', '177', '178', '187'], 'E', '17 × 10 = 170, lalu 170 + 17 = 187.'],
-            ['1.000 − 357 = …', ['633', '643', '653', '743', '757'], 'B', '1.000 − 300 = 700, 700 − 57 = 643.'],
-            ['72 : 0,8 = …', ['8', '9', '80', '90', '900'], 'D', 'Kalikan keduanya dengan 10 agar tanpa koma: 720 : 8 = 90.'],
-            ['15% dari 80 = …', ['12', '15', '16', '18', '20'], 'A', '10% dari 80 = 8 dan 5% dari 80 = 4, jadi 15% = 8 + 4 = 12.'],
-            ['(36 + 24) : 5 = …', ['5', '8', '10', '11', '12'], 'E', 'Kerjakan yang di dalam kurung dulu: 36 + 24 = 60, lalu 60 : 5 = 12.'],
-            ['2,5 × 18 = …', ['36', '40', '45', '48', '50'], 'C', '2 × 18 = 36 dan 0,5 × 18 = 9, jadi 36 + 9 = 45.'],
-            ['9² − 4² = …', ['25', '65', '77', '81', '97'], 'B', '9² = 81 dan 4² = 16, jadi 81 − 16 = 65.'],
-            ['1/3 dari 147 = …', ['37', '42', '47', '49', '51'], 'D', '147 : 3 = 49.'],
-        ];
-    }
-
-    /**
-     * @return list<array{0: string, 1: list<string>, 2: string, 3: string}>
-     */
-    private function numberSeries(): array
-    {
-        return [
-            ['3, 7, 11, 15, 19, …', ['21', '22', '23', '25', '27'], 'C', 'Setiap suku bertambah 4: 19 + 4 = 23.'],
-            ['2, 6, 18, 54, …', ['108', '162', '164', '216', '270'], 'B', 'Setiap suku dikali 3: 54 × 3 = 162.'],
-            ['1, 4, 9, 16, 25, …', ['30', '32', '35', '36', '49'], 'D', 'Ini bilangan kuadrat berurutan: 1², 2², 3², 4², 5². Berikutnya 6² = 36.'],
-            ['5, 8, 12, 17, 23, …', ['30', '31', '32', '34', '35'], 'A', 'Selisihnya naik satu per langkah: +3, +4, +5, +6, lalu +7. 23 + 7 = 30.'],
-            ['100, 95, 85, 70, 50, …', ['20', '25', '30', '35', '40'], 'B', 'Pengurangnya naik 5 per langkah: −5, −10, −15, −20, lalu −25. 50 − 25 = 25.'],
-            ['2, 3, 5, 8, 13, 21, …', ['29', '31', '34', '36', '42'], 'C', 'Setiap suku adalah jumlah dua suku sebelumnya: 13 + 21 = 34.'],
-            ['10, 13, 9, 12, 8, 11, …', ['7', '9', '10', '14', '15'], 'A', 'Polanya bergantian +3 lalu −4. Langkah berikutnya −4: 11 − 4 = 7.'],
-            ['1, 20, 3, 18, 5, 16, 7, …', ['8', '9', '11', '13', '14'], 'E', 'Ada dua deret yang berselang-seling: 1, 3, 5, 7 (naik 2) dan 20, 18, 16 (turun 2). Suku berikutnya milik deret kedua: 16 − 2 = 14.'],
-            ['3, 6, 12, 24, 48, …', ['72', '84', '90', '96', '100'], 'D', 'Setiap suku dikali 2: 48 × 2 = 96.'],
-            ['2, 5, 11, 23, 47, …', ['70', '95', '96', '99', '141'], 'B', 'Setiap suku dikali 2 lalu ditambah 1: 47 × 2 + 1 = 95.'],
-            ['1, 8, 27, 64, …', ['81', '96', '100', '121', '125'], 'E', 'Ini bilangan pangkat tiga berurutan: 1³, 2³, 3³, 4³. Berikutnya 5³ = 125.'],
-            ['6, 11, 21, 41, 81, …', ['161', '162', '163', '165', '171'], 'A', 'Setiap suku dikali 2 lalu dikurangi 1: 81 × 2 − 1 = 161.'],
-            ['81, 27, 9, 3, …', ['0', '1', '2', '3', '6'], 'B', 'Setiap suku dibagi 3: 3 ÷ 3 = 1.'],
-            ['7, 10, 16, 25, 37, …', ['46', '49', '50', '52', '55'], 'D', 'Selisihnya kelipatan 3 yang terus naik: +3, +6, +9, +12, lalu +15. 37 + 15 = 52.'],
-            ['2, 4, 3, 6, 5, 10, 9, …', ['8', '11', '16', '17', '18'], 'E', 'Polanya bergantian ×2 lalu −1. Langkah berikutnya ×2: 9 × 2 = 18.'],
+            ['PILOT : PESAWAT = NAKHODA : …', ['kapal', 'pelabuhan', 'laut', 'awak', 'jangkar'], 'A', 'Pilot mengemudikan pesawat. Nakhoda memimpin dan mengemudikan kapal.'],
+            ['KAKI : SEPATU = TANGAN : …', ['jari', 'sarung tangan', 'kaus kaki', 'lengan', 'kuku'], 'B', 'Sepatu dipakai untuk membungkus kaki. Sarung tangan dipakai untuk membungkus tangan.'],
+            ['ULAT : KUPU-KUPU = BERUDU : …', ['kolam', 'ikan', 'katak', 'telur', 'air'], 'C', 'Ulat berubah bentuk menjadi kupu-kupu. Berudu berubah bentuk menjadi katak.'],
+            ['BUKU : PERPUSTAKAAN = LUKISAN : …', ['pelukis', 'kanvas', 'kuas', 'galeri', 'bingkai'], 'D', 'Buku dikumpulkan dan dipajang di perpustakaan. Lukisan dipajang di galeri.'],
+            ['GURU : MENGAJAR = HAKIM : …', ['pengadilan', 'terdakwa', 'hukum', 'palu', 'mengadili'], 'E', 'Tugas guru adalah mengajar. Tugas hakim adalah mengadili. Pengadilan adalah tempatnya, bukan tugasnya.'],
+            ['KILOGRAM : BERAT = METER : …', ['panjang', 'waktu', 'luas', 'suhu', 'volume'], 'A', 'Kilogram adalah satuan berat. Meter adalah satuan panjang.'],
+            ['SEMUT : SERANGGA = PAUS : …', ['ikan', 'mamalia', 'laut', 'reptil', 'raksasa'], 'B', 'Semut termasuk golongan serangga. Paus termasuk golongan mamalia, bukan ikan, karena menyusui anaknya.'],
+            ['HUJAN : BANJIR = KEMARAU : …', ['panas', 'musim', 'kekeringan', 'hujan', 'debu'], 'C', 'Hujan yang berlebihan dapat menyebabkan banjir. Kemarau panjang dapat menyebabkan kekeringan.'],
+            ['RODA : MOBIL = SAYAP : …', ['bulu', 'terbang', 'angin', 'pesawat', 'langit'], 'D', 'Roda adalah bagian dari mobil. Sayap adalah bagian dari pesawat.'],
+            ['PENYAIR : PUISI = KOMPONIS : …', ['konser', 'panggung', 'piano', 'penyanyi', 'lagu'], 'E', 'Penyair menciptakan puisi. Komponis menciptakan lagu.'],
+            ['TINGGI : RENDAH = TEBAL : …', ['tipis', 'lebar', 'berat', 'pendek', 'besar'], 'A', 'Tinggi berlawanan dengan rendah. Tebal berlawanan dengan tipis.'],
+            ['KAYU : MEJA = BENANG : …', ['jarum', 'kain', 'gulungan', 'penjahit', 'kapas'], 'B', 'Meja dibuat dari kayu. Kain dibuat dari benang. Kapas adalah bahan benang, bukan hasilnya.'],
+            ['DOKTER : STETOSKOP = TUKANG KAYU : …', ['meja', 'hutan', 'gergaji', 'bengkel', 'paku'], 'C', 'Stetoskop adalah alat kerja dokter. Gergaji adalah alat kerja tukang kayu; paku adalah bahan, bukan alat.'],
+            ['KOMPAS : ARAH = TIMBANGAN : …', ['pasar', 'beras', 'pedagang', 'berat', 'jarum'], 'D', 'Kompas dipakai untuk menunjukkan arah. Timbangan dipakai untuk mengetahui berat.'],
+            ['SINGA : KARNIVORA = SAPI : …', ['omnivora', 'mamalia', 'ternak', 'rumput', 'herbivora'], 'E', 'Singa adalah pemakan daging (karnivora). Sapi adalah pemakan tumbuhan (herbivora).'],
         ];
     }
 }

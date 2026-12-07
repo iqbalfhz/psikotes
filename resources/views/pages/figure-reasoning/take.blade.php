@@ -16,7 +16,7 @@
                 <p class="text-gray-600 dark:text-gray-300"><span data-answered class="font-semibold tabular-nums">0</span> dari {{ count($questions) }} terjawab</p>
                 <p class="flex items-center gap-2">
                     <span class="text-gray-500 dark:text-gray-400">Sisa waktu</span>
-                    <span role="timer" data-timer="{{ $mode['minutes'] * 60 }}" class="rounded-full bg-white px-3 py-1 font-semibold tabular-nums ring-1 ring-gray-950/[0.08] data-ending:bg-danger data-ending:text-white data-ending:ring-danger dark:bg-gray-900 dark:ring-white/10">{{ $mode['minutes'] }}:00</span>
+                    <span role="timer" data-timer="{{ $minutes * 60 }}" class="rounded-full bg-white px-3 py-1 font-semibold tabular-nums ring-1 ring-gray-950/[0.08] data-ending:bg-danger data-ending:text-white data-ending:ring-danger dark:bg-gray-900 dark:ring-white/10">{{ $minutes }}:00</span>
                 </p>
             </div>
         </div>

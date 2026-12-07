@@ -25,7 +25,7 @@ class QuestionFactory extends Factory
         $options = array_combine(Question::OPTION_KEYS, array_map('strval', $values));
 
         return [
-            'test' => 'deret-angka',
+            'test' => 'penalaran-verbal',
             'body' => implode(', ', array_map(fn (int $index): int => $start + $index * $step, range(0, 4))).', …',
             'options' => $options,
             'answer' => array_search((string) $next, $options, true),
