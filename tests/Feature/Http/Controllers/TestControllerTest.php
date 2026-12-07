@@ -32,27 +32,31 @@ it('shows the question count, duration and start link of an available test', fun
 });
 
 it('returns 404 for a test that cannot be taken', function (string $uri) {
+    config()->set('psikotes.tests.1.status', 'segera');
+
     $response = $this->get($uri);
 
     $response->assertNotFound();
 })->with([
     'unknown test' => '/tes/tidak-ada',
-    'coming soon test' => '/tes/penalaran-gambar',
-    'taking a coming soon test' => '/tes/penalaran-gambar/kerjakan',
+    'coming soon test' => '/tes/penalaran-verbal',
+    'taking a coming soon test' => '/tes/penalaran-verbal/kerjakan',
 ]);
 
 it('returns 404 when grading a test that cannot be taken', function () {
-    $response = $this->post('/tes/penalaran-gambar/hasil', ['token' => 'apa-saja']);
+    config()->set('psikotes.tests.1.status', 'segera');
+
+    $response = $this->post('/tes/penalaran-verbal/hasil', ['token' => 'apa-saja']);
 
     $response->assertNotFound();
 });
 
 it('does not run a test of another format through the multiple-choice engine', function () {
-    // Penalaran gambar has no dedicated route, so this request reaches the generic engine.
-    config()->set('psikotes.tests.2', [...config('psikotes.tests.2'), 'format' => 'koran', 'status' => 'tersedia', 'question_count' => 10, 'duration_minutes' => 5]);
-    Question::factory()->forTest('penalaran-gambar')->create();
+    // Penalaran verbal has no dedicated route, so this request reaches the generic engine.
+    config()->set('psikotes.tests.1.format', 'koran');
+    Question::factory()->forTest('penalaran-verbal')->create();
 
-    $response = $this->get('/tes/penalaran-gambar/kerjakan');
+    $response = $this->get('/tes/penalaran-verbal/kerjakan');
 
     $response->assertNotFound();
 });

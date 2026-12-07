@@ -9,7 +9,8 @@ return [
     |
     | format menentukan mesinnya: 'pilihan-ganda' (soal di tabel questions,
     | wajib question_count dan duration_minutes saat tersedia), 'pelat-warna'
-    | (pelat dibuat app/ColorVision), atau 'koran' (lajur dibuat app/Kraepelin).
+    | (pelat dibuat app/ColorVision), 'koran' (lajur dibuat app/Kraepelin), atau
+    | 'gambar' (soal gambar dibuat app/FigureReasoning).
     | Tes dalam satu kategori harus berdampingan agar penomorannya konsisten.
     |
     */
@@ -40,8 +41,12 @@ return [
             'name' => 'Penalaran gambar',
             'category' => 'Psikotes kerja',
             'description' => 'Lengkapi pola dan urutan bentuk yang hilang.',
-            'format' => 'pilihan-ganda',
-            'status' => 'segera',
+            'format' => 'gambar',
+            'status' => 'tersedia',
+            'modes' => [
+                'singkat' => ['questions' => 10, 'minutes' => 10],
+                'lengkap' => ['questions' => 15, 'minutes' => 12],
+            ],
         ],
         [
             'slug' => 'hitung-cepat',

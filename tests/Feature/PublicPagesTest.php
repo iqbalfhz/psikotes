@@ -22,6 +22,8 @@ it('marks only the current page in the navigation', function () {
 });
 
 it('lists every planned test on the home page and links only the available ones', function () {
+    config()->set('psikotes.tests.1.status', 'segera');
+
     $response = $this->get('/');
 
     $response->assertOk();
@@ -35,15 +37,19 @@ it('lists every planned test on the home page and links only the available ones'
     ]);
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
     $response->assertSee('href="'.route('color-vision.show').'"', false);
+    $response->assertDontSee('href="'.route('tests.show', 'penalaran-verbal').'"', false);
     expect(substr_count($response->getContent(), 'Segera tersedia'))->toBe(1);
 });
 
 it('offers a start link on the tests page only for the available tests', function () {
+    config()->set('psikotes.tests.1.status', 'segera');
+
     $response = $this->get('/tes');
 
     $response->assertOk();
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
     $response->assertSee('href="'.route('color-vision.show').'"', false);
+    $response->assertDontSee('href="'.route('tests.show', 'penalaran-verbal').'"', false);
     expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(5);
 });
 
