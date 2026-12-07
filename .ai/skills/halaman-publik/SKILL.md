@@ -1,6 +1,6 @@
 ---
 name: halaman-publik
-description: "Pola, token, dan aturan desain Kertas untuk halaman publik Latihan Psikotes (Blade + Tailwind v4): layout <x-layout>, route dan menu, lembar daftar, badge pil, tombol, tautan, pasangan warna mode gelap, isi teks berbahasa Indonesia, dan tes halaman. Pakai setiap kali membuat atau mengubah halaman publik atau view di resources/views/pages dan resources/views/components, mengubah class Tailwind atau resources/css/app.css di sisi publik, atau diminta menambah halaman (halaman tes, hasil, FAQ, kontak) maupun merapikan beranda, daftar tes, tentang, atau penafian. Bukan untuk panel admin Filament; untuk itu pakai kertas-theme."
+description: "Pola, token, dan aturan desain Kertas untuk halaman publik Latihan Psikotes (Blade + Tailwind v4): layout <x-layout>, route dan menu, lembar daftar, badge pil, tombol, tautan, pasangan warna mode gelap, isi teks berbahasa Indonesia, dan tes halaman. Pakai setiap kali membuat atau mengubah halaman publik atau view di resources/views/pages dan resources/views/components, mengubah class Tailwind atau resources/css/app.css di sisi publik, atau diminta menambah halaman (halaman tes, hasil, FAQ, kontak) maupun merapikan beranda, daftar tes, tentang, atau disclaimer. Bukan untuk panel admin Filament; untuk itu pakai kertas-theme."
 ---
 
 # Halaman publik

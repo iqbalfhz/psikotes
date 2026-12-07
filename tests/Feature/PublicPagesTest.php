@@ -9,8 +9,15 @@ it('renders each public page with its own title', function (string $uri, string 
     'beranda' => ['/', 'Latihan Psikotes'],
     'daftar tes' => ['/tes', 'Daftar tes · Latihan Psikotes'],
     'tentang' => ['/tentang', 'Tentang · Latihan Psikotes'],
-    'penafian' => ['/penafian', 'Penafian · Latihan Psikotes'],
+    'disclaimer' => ['/disclaimer', 'Disclaimer · Latihan Psikotes'],
 ]);
+
+it('sends the old penafian address to the disclaimer page for good', function () {
+    $response = $this->get('/penafian');
+
+    $response->assertRedirect('/disclaimer');
+    $response->assertStatus(301);
+});
 
 it('marks only the current page in the navigation', function () {
     $response = $this->get('/tentang');

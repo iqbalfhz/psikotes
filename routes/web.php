@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'pages.home')->name('home');
 Route::view('/tes', 'pages.tests')->name('tests.index');
 Route::view('/tentang', 'pages.about')->name('about');
-Route::view('/penafian', 'pages.disclaimer')->name('disclaimer');
+Route::view('/disclaimer', 'pages.disclaimer')->name('disclaimer');
+Route::permanentRedirect('/penafian', '/disclaimer');
 
 // Registered before the generic {slug} routes so these engines win for their tests.
 Route::get('/tes/buta-warna', [ColorVisionTestController::class, 'show'])->name('color-vision.show');

@@ -8,7 +8,7 @@
         'home' => 'Beranda',
         'tests.index' => 'Daftar tes',
         'about' => 'Tentang',
-        'disclaimer' => 'Penafian',
+        'disclaimer' => 'Disclaimer',
     ];
 @endphp
 
@@ -86,7 +86,7 @@
             <div class="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 dark:text-gray-400">
                 <p>
                     Latihan mandiri, bukan tes psikologi resmi.
-                    <a href="{{ route('disclaimer') }}" class="font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600">Baca penafian</a>
+                    <a href="{{ route('disclaimer') }}" class="font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600">Baca disclaimer</a>
                 </p>
                 <a href="https://github.com/iqbalfhz/psikotes" class="hover:text-gray-800 dark:hover:text-gray-200">Kode sumber di GitHub</a>
             </div>

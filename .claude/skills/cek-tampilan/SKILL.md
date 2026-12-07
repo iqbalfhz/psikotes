@@ -24,7 +24,7 @@ node .claude/skills/cek-tampilan/scripts/check.mjs --out=<folder-scratchpad>/cek
 ```
 
 - `--out`: folder screenshot. Pakai folder scratchpad sesi kalau ada; default-nya `<tmp>/cek-tampilan`.
-- `--pages`: daftar halaman dipisah koma, default `/,tes,tentang,penafian,admin/login`. Untuk perubahan kecil, batasi ke halaman yang kena, misalnya `--pages=/,tes`. Halaman baru harus ditambahkan di sini supaya ikut dicek. Path boleh dengan atau tanpa `/` di depan; konversi path Git Bash sudah ditangani.
+- `--pages`: daftar halaman dipisah koma, default `/,tes,tentang,disclaimer,admin/login`. Untuk perubahan kecil, batasi ke halaman yang kena, misalnya `--pages=/,tes`. Halaman baru harus ditambahkan di sini supaya ikut dicek. Path boleh dengan atau tanpa `/` di depan; konversi path Git Bash sudah ditangani.
 - `--base`: default `APP_URL` dari `.env`.
 - `--browser`: path Chrome/Edge kalau tidak ditemukan otomatis (atau env `CEK_TAMPILAN_BROWSER`).
 

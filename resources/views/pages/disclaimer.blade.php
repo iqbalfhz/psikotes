@@ -19,9 +19,9 @@
     ];
 @endphp
 
-<x-layout title="Penafian" description="Batasan penggunaan latihan psikotes dan tes buta warna di situs ini.">
+<x-layout title="Disclaimer" description="Batasan penggunaan latihan psikotes dan tes buta warna di situs ini.">
     <article class="max-w-2xl">
-        <h1 class="text-4xl font-medium sm:text-5xl">Penafian</h1>
+        <h1 class="text-4xl font-medium sm:text-5xl">Disclaimer</h1>
         <p class="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
             Harap baca ini sebelum memakai hasil latihan dari situs ini.
         </p>

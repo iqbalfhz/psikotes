@@ -19,7 +19,7 @@
                     Lihat daftar tes
                 </a>
                 <a href="{{ route('disclaimer') }}" class="text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600 dark:hover:decoration-gray-300">
-                    Baca penafian dulu
+                    Baca disclaimer dulu
                 </a>
             </div>
         </div>
@@ -75,7 +75,7 @@
             </p>
             <p>
                 Tes buta warna di layar dipengaruhi jenis dan kecerahan layar, jadi hasilnya bukan diagnosis. Untuk kepastian, periksakan mata ke dokter.
-                <a href="{{ route('disclaimer') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Penafian lengkap</a>
+                <a href="{{ route('disclaimer') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Disclaimer lengkap</a>
             </p>
         </div>
     </section>
