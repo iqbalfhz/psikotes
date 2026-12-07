@@ -20,7 +20,7 @@ jobs:
         run: |
           docker run -d --name app -p 8080:8080 \
             -e APP_KEY="base64:$(openssl rand -base64 32)" \
-            -e APP_URL=http://localhost:8080 \
+            -e APP_URL=http://localhost:8080 -e APP_LOCALE=id \
             -e DB_CONNECTION=sqlite -e DB_DATABASE=/tmp/database.sqlite \
             -e SESSION_DRIVER=database -e CACHE_STORE=database \
             -e LOG_CHANNEL=stderr \
@@ -52,6 +52,7 @@ jobs:
           grep 'Penalaran verbal' home.html
 
           curl -fsS -o login.html $base/admin/login
+          grep 'Masuk ke akun Anda' login.html
           theme=$(grep -o 'http://localhost:8080/build/assets/theme-[^"]*\.css' login.html | head -1)
           curl -fsS -o /dev/null "$theme"
           script=$(grep -o 'http://localhost:8080/js/filament/[^"]*' login.html | head -1)
@@ -63,6 +64,29 @@ jobs:
           curl -fsS $base/robots.txt | grep '^Disallow: /admin$'
           test "$(curl -s -o missing.html -w '%{http_code}' $base/halaman-yang-tidak-ada)" = 404
           grep 'Halaman tidak ditemukan' missing.html
+
+      # The remaining commands docs/deploy.md asks the owner to run, minus the prompts.
+      - name: Check the guide's other commands
+        run: |
+          set -eux
+          base=http://localhost:8080
+
+          docker exec app curl -fsS -o /dev/null http://localhost:8080/up
+          docker exec app php artisan make:filament-user --name=Admin --email=admin@example.com --password="$(openssl rand -hex 16)" --panel=admin
+          docker exec app php artisan shield:super-admin --user=1 --panel=admin --no-interaction
+
+          # Requests reach the container from the Docker gateway, a trusted private address.
+          sleep 2
+          curl -fsS -o /dev/null -H 'X-Forwarded-For: 203.0.113.9' $base/tentang
+          docker exec app php artisan tinker --execute 'echo DB::table("sessions")->orderByDesc("last_activity")->value("ip_address");' | tee ip.txt
+          grep -x '203.0.113.9' ip.txt
+          curl -fsS -D - -o /dev/null -H 'X-Forwarded-Proto: https' $base/tentang | grep -i '^strict-transport-security: max-age=31536000'
+
+          docker exec app php artisan down
+          test "$(curl -s -o down.html -w '%{http_code}' $base/)" = 503
+          grep 'Sedang dalam perawatan' down.html
+          docker exec app php artisan up
+          curl -fsS -o /dev/null $base/
 
       - name: Container log
         if: always()
