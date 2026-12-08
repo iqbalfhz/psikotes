@@ -1,5 +1,7 @@
 @php
-    $testsByCategory = collect(config('psikotes.tests'))->groupBy('category');
+    use App\Support\TestCatalog;
+
+    $testsByCategory = TestCatalog::all()->groupBy('category');
     $number = 0;
 @endphp
 
@@ -24,7 +26,7 @@
                         <div>
                             <h3 class="text-xl leading-snug font-medium">{{ $test['name'] }}</h3>
                             <p class="mt-1.5 max-w-xl text-gray-600 dark:text-gray-300">{{ $test['description'] }}</p>
-                            @if ($test['status'] === 'tersedia')
+                            @if ($test['status'] === TestCatalog::STATUS_AVAILABLE)
                                 <a href="{{ route('tests.show', $test['slug']) }}" class="mt-3 inline-block text-sm font-semibold text-primary-700 hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-200">
                                     Mulai latihan &rarr;
                                 </a>

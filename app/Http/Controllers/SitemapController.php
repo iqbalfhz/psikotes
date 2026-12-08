@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\TestCatalog;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
     public function sitemap(): Response
     {
-        $tests = collect(config('psikotes.tests'))->where('status', 'tersedia');
+        $tests = TestCatalog::all()->where('status', TestCatalog::STATUS_AVAILABLE);
 
         $urls = [
             route('home'),

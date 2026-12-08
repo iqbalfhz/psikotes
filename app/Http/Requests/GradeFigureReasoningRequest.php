@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\FigureReasoning\QuestionGenerator;
+use App\Models\Question;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +27,7 @@ class GradeFigureReasoningRequest extends FormRequest
         return [
             'token' => ['required', 'string'],
             'answers' => ['sometimes', 'array'],
-            'answers.*' => ['string', Rule::in(QuestionGenerator::OPTION_KEYS)],
+            'answers.*' => ['string', Rule::in(Question::OPTION_KEYS)],
         ];
     }
 }

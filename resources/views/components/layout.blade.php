@@ -43,7 +43,15 @@
         {{-- Dipasang sebelum CSS supaya halaman tidak berkedip saat mode gelap aktif. Nonce wajib karena CSP. --}}
         <script nonce="{{ Vite::cspNonce() }}">
             (() => {
-                const choice = localStorage.getItem('theme');
+                let choice = null;
+                try {
+                    choice = localStorage.getItem('theme');
+                } catch (error) {
+                    // Storage diblokir browser: ikut perangkat.
+                    if (!(error instanceof DOMException)) {
+                        throw error;
+                    }
+                }
                 const isDark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
                 document.documentElement.classList.toggle('dark', isDark);
             })();

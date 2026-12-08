@@ -3,10 +3,22 @@
 namespace App\FigureReasoning;
 
 /**
- * Draws one figure (a shape repeated 1–5 times, rotated and filled) as an SVG without any text.
+ * Draws one figure (a shape repeated 1 to MAX_COUNT times, rotated and filled) as an SVG without any text.
  */
 final class FigureRenderer
 {
+    public const MAX_COUNT = 5;
+
+    private const VIEWBOX_SIZE = 100;
+
+    private const STROKE_WIDTH = 2.5;
+
+    private const HATCH_SPACING = 4;
+
+    private const HATCH_STROKE_WIDTH = 1.6;
+
+    private const HATCH_ANGLE = 45;
+
     /**
      * Shape outlines in a unit box around (0, 0), pointing up; none of them looks the same after rotation.
      * Only el and bendera look different when mirrored.
@@ -25,7 +37,7 @@ final class FigureRenderer
     ];
 
     /**
-     * Copy positions and size per count, laid out like the faces of a die.
+     * Copy positions and size per count (1 to MAX_COUNT), laid out like the faces of a die.
      *
      * @var array<int, array{float, list<array{float, float}>}>
      */
@@ -53,19 +65,27 @@ final class FigureRenderer
 
         $polygons = array_map(
             fn (array $center): string => sprintf(
-                '<polygon points="%s" fill="%s" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>',
+                '<polygon points="%s" fill="%s" stroke="currentColor" stroke-width="%s" stroke-linejoin="round"/>',
                 self::points($figure['shape'], $figure['rotation'], $figure['mirror'], $size, $center),
                 $fill,
+                self::STROKE_WIDTH,
             ),
             $positions,
         );
 
-        $defs = $figure['fill'] === 'arsir'
-            ? "<defs><pattern id=\"{$patternId}\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"4\" stroke=\"currentColor\" stroke-width=\"1.6\"/></pattern></defs>"
-            : '';
+        $defs = $figure['fill'] === 'arsir' ? self::hatchPattern($patternId) : '';
+        $viewBox = self::VIEWBOX_SIZE;
 
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {$viewBox} {$viewBox}\" aria-hidden=\"true\" focusable=\"false\">"
             .$defs.implode('', $polygons).'</svg>';
+    }
+
+    private static function hatchPattern(string $patternId): string
+    {
+        $spacing = self::HATCH_SPACING;
+
+        return "<defs><pattern id=\"{$patternId}\" width=\"{$spacing}\" height=\"{$spacing}\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(".self::HATCH_ANGLE.')">'
+            ."<line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"{$spacing}\" stroke=\"currentColor\" stroke-width=\"".self::HATCH_STROKE_WIDTH.'"/></pattern></defs>';
     }
 
     /**
@@ -79,11 +99,16 @@ final class FigureRenderer
         $angle = deg2rad($rotation);
 
         return implode(' ', array_map(
-            fn (array $point): string => sprintf(
-                '%.2f,%.2f',
-                $center[0] + $size * (($mirror ? -$point[0] : $point[0]) * cos($angle) - $point[1] * sin($angle)),
-                $center[1] + $size * (($mirror ? -$point[0] : $point[0]) * sin($angle) + $point[1] * cos($angle)),
-            ),
+            function (array $point) use ($angle, $mirror, $size, $center): string {
+                $x = $mirror ? -$point[0] : $point[0];
+                $y = $point[1];
+
+                return sprintf(
+                    '%.2f,%.2f',
+                    $center[0] + $size * ($x * cos($angle) - $y * sin($angle)),
+                    $center[1] + $size * ($x * sin($angle) + $y * cos($angle)),
+                );
+            },
             self::SHAPES[$shape],
         ));
     }

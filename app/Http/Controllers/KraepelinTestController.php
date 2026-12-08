@@ -4,16 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GradeKraepelinRequest;
 use App\Kraepelin\Sheet;
-use Illuminate\Contracts\Encryption\DecryptException;
+use App\Support\SessionToken;
+use App\Support\TestCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
-use Random\Randomizer;
 
 class KraepelinTestController extends Controller
 {
-    private const SLUG = 'tes-koran';
+    public const SLUG = 'tes-koran';
 
     /**
      * Show the introduction with a start button for each length.
@@ -34,14 +33,14 @@ class KraepelinTestController extends Controller
         abort_unless(is_string($modeName) && isset($test['modes'][$modeName]), 404);
 
         $mode = $test['modes'][$modeName];
-        $seed = (new Randomizer)->getInt(1, PHP_INT_MAX);
+        $seed = SessionToken::newSeed();
 
         return view('pages.kraepelin.take', [
             'test' => $test,
             'modeName' => $modeName,
             'mode' => $mode,
             'columns' => Sheet::columns($seed, $mode['columns'], $test['digits_per_column']),
-            'token' => Crypt::encryptString(json_encode(['test' => self::SLUG, 'mode' => $modeName, 'seed' => $seed])),
+            'token' => SessionToken::encrypt(['test' => self::SLUG, 'mode' => $modeName, 'seed' => $seed]),
         ]);
     }
 
@@ -51,18 +50,18 @@ class KraepelinTestController extends Controller
     public function grade(GradeKraepelinRequest $request): View|RedirectResponse
     {
         $test = $this->test();
-        $session = $this->decodeToken($request->validated('token'), $test);
+        $token = $request->validated('token');
+        $session = $this->decodeToken($token, $test);
 
         if ($session === null) {
-            return to_route('kraepelin.show')
-                ->with('status', 'Sesi tes tidak valid atau sudah kedaluwarsa. Silakan mulai lagi.');
+            return $this->invalidSession('kraepelin.show');
         }
 
         $mode = $test['modes'][$session['mode']];
         $columns = Sheet::columns($session['seed'], $mode['columns'], $test['digits_per_column']);
 
         return view('pages.kraepelin.result', [
-            'attemptId' => hash('xxh128', $request->validated('token')),
+            'attemptId' => SessionToken::attemptId($token),
             'test' => $test,
             'modeName' => $session['mode'],
             'mode' => $mode,
@@ -78,11 +77,7 @@ class KraepelinTestController extends Controller
      */
     private function test(): array
     {
-        $test = collect(config('psikotes.tests'))->firstWhere('slug', self::SLUG);
-
-        abort_unless($test !== null && $test['format'] === 'koran' && $test['status'] === 'tersedia', 404);
-
-        return $test;
+        return TestCatalog::available(self::SLUG, TestCatalog::FORMAT_KRAEPELIN);
     }
 
     /**
@@ -91,13 +86,9 @@ class KraepelinTestController extends Controller
      */
     private function decodeToken(string $token, array $test): ?array
     {
-        try {
-            $session = json_decode(Crypt::decryptString($token), true);
-        } catch (DecryptException) {
-            return null;
-        }
+        $session = SessionToken::decrypt($token);
 
-        $isValid = is_array($session)
+        $isValid = $session !== null
             && ($session['test'] ?? null) === self::SLUG
             && isset($test['modes'][$session['mode'] ?? '']);
 

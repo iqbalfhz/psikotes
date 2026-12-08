@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Questions\Tables;
 
 use App\Models\Question;
+use App\Support\TestCatalog;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -21,7 +22,7 @@ class QuestionsTable
     public static function configure(Table $table): Table
     {
         // Every multiple-choice test, so rows left over from a test that is now generated keep their name.
-        $testOptions = collect(config('psikotes.tests'))->where('format', 'pilihan-ganda')->pluck('name', 'slug')->all();
+        $testOptions = TestCatalog::all()->where('format', TestCatalog::FORMAT_MULTIPLE_CHOICE)->pluck('name', 'slug')->all();
 
         return $table
             ->columns([

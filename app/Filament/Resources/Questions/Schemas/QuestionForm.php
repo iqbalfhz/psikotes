@@ -33,7 +33,7 @@ class QuestionForm
                     ]),
                 Section::make('Pilihan jawaban')
                     ->schema([
-                        Grid::make(5)
+                        Grid::make(count(Question::OPTION_KEYS))
                             ->schema(array_map(
                                 fn (string $key): TextInput => TextInput::make("options.{$key}")
                                     ->label($key)

@@ -10,6 +10,9 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Requests per minute per IP on the take and result routes of every test. */
+    private const TEST_REQUESTS_PER_MINUTE = 60;
+
     /**
      * Register any application services.
      */
@@ -23,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        RateLimiter::for('tes', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('tes', fn (Request $request): Limit => Limit::perMinute(self::TEST_REQUESTS_PER_MINUTE)->by($request->ip()));
 
         // Links, canonical tags and the sitemap must not follow a spoofed Host or proto header.
         if (app()->isProduction()) {

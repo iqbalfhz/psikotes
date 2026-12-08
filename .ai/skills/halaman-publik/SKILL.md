@@ -99,4 +99,4 @@ Bangun halaman dari tipografi dan informasi asli project.
 
 ## JavaScript
 
-Halaman publik tidak memakai Alpine atau Livewire. JS kecil ditulis di `resources/js/app.js` (vanilla) dan ditempelkan ke markup lewat data attribute, seperti `data-theme-toggle`. Script yang harus jalan sebelum CSS dimuat (contohnya pemasang mode gelap) ada inline di `<head>` layout.
+Halaman publik tidak memakai Alpine atau Livewire. JS kecil ditulis per fitur di `resources/js/` (vanilla, diimpor `app.js`) dan ditempelkan ke markup lewat data attribute, seperti `data-theme-toggle`. Script yang harus jalan sebelum CSS dimuat (contohnya pemasang mode gelap) ada inline di `<head>` layout.

@@ -13,7 +13,6 @@ use function Pest\Laravel\get;
 function kraepelinSheet(string $mode = 'singkat'): array
 {
     $html = get("/tes/tes-koran/kerjakan?mode={$mode}")->getContent();
-    preg_match('/name="token" value="([^"]+)"/', $html, $token);
     preg_match_all('#<ol data-column.*?</ol>#s', $html, $columns);
 
     $digits = array_map(function (string $column): array {
@@ -22,7 +21,7 @@ function kraepelinSheet(string $mode = 'singkat'): array
         return array_map('intval', $matches[1]);
     }, $columns[0]);
 
-    return [$token[1], $digits];
+    return [tokenIn($html), $digits];
 }
 
 /**
@@ -111,9 +110,9 @@ it('sends a tampered token back to the introduction with a message', function ()
 });
 
 it('rejects a token issued by the colour plate test', function () {
-    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/buta-warna/kerjakan?mode=singkat')->getContent(), $matches);
+    $token = tokenIn($this->get('/tes/buta-warna/kerjakan?mode=singkat')->getContent());
 
-    $response = $this->post('/tes/tes-koran/hasil', ['token' => $matches[1]]);
+    $response = $this->post('/tes/tes-koran/hasil', ['token' => $token]);
 
     $response->assertRedirect('/tes/tes-koran');
     $response->assertSessionHas('status');

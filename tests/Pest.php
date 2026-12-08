@@ -75,7 +75,7 @@ function panelUserWith(array $permissions = [], string $role = 'panel_user'): Us
 }
 
 /**
- * The summary a result page hands to the browser history (resources/js/app.js stores it).
+ * The summary a result page hands to the browser history (resources/js/history.js stores it).
  *
  * @return array<string, string>
  */
@@ -85,4 +85,15 @@ function historyEntry(TestResponse $response): array
     expect($matches)->toHaveKey(1);
 
     return json_decode(html_entity_decode($matches[1], ENT_QUOTES), true);
+}
+
+/**
+ * The session token a take page embeds in its form.
+ */
+function tokenIn(string $html): string
+{
+    preg_match('/name="token" value="([^"]+)"/', $html, $matches);
+    expect($matches)->toHaveKey(1);
+
+    return $matches[1];
 }

@@ -1,5 +1,8 @@
 @php
-    $tests = config('psikotes.tests');
+    use App\Models\Question;
+    use App\Support\TestCatalog;
+
+    $tests = TestCatalog::all();
 
     // Pola isian lembar jawaban untuk hiasan; null berarti baris belum dijawab.
     $answerSheet = [1 => 'C', 2 => 'A', 3 => 'D', 4 => 'B', 5 => null];
@@ -15,9 +18,9 @@
                 Gratis dan tanpa login. Tes dibuka satu per satu; yang berlabel Tersedia sudah bisa dikerjakan.
             </p>
             <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <a href="{{ route('tests.index') }}" class="rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+                <x-button :href="route('tests.index')" small>
                     Lihat daftar tes
-                </a>
+                </x-button>
                 <a href="{{ route('disclaimer') }}" class="text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600 dark:hover:decoration-gray-300">
                     Baca disclaimer dulu
                 </a>
@@ -30,7 +33,7 @@
                 @foreach ($answerSheet as $number => $answer)
                     <div class="flex items-center gap-2">
                         <span class="w-4 text-right font-serif text-sm text-gray-400 tabular-nums">{{ $number }}</span>
-                        @foreach (['A', 'B', 'C', 'D', 'E'] as $option)
+                        @foreach (Question::OPTION_KEYS as $option)
                             <span @class([
                                 'grid size-7 place-items-center rounded-full text-[11px] font-medium',
                                 'bg-gray-800 text-gray-800 dark:bg-gray-200 dark:text-gray-200' => $option === $answer,
@@ -55,7 +58,7 @@
             @foreach ($tests as $test)
                 <li class="flex items-center gap-4 px-5 py-4 sm:gap-6 sm:px-6">
                     <span class="w-7 font-serif text-lg text-gray-400 tabular-nums dark:text-gray-500">{{ sprintf('%02d', $loop->iteration) }}</span>
-                    @if ($test['status'] === 'tersedia')
+                    @if ($test['status'] === TestCatalog::STATUS_AVAILABLE)
                         <a href="{{ route('tests.show', $test['slug']) }}" class="flex-1 font-medium underline decoration-primary-300 underline-offset-4 hover:decoration-primary-700 dark:decoration-primary-700 dark:hover:decoration-primary-300">{{ $test['name'] }}</a>
                     @else
                         <span class="flex-1 font-medium">{{ $test['name'] }}</span>

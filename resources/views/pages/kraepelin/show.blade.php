@@ -49,9 +49,9 @@
                         {{ $mode['columns'] }} lajur × {{ $mode['seconds'] }} detik,
                         sekitar {{ (int) ceil($mode['columns'] * $mode['seconds'] / 60) }} menit
                     </p>
-                    <a href="{{ route('kraepelin.take', ['mode' => $modeName]) }}" class="mt-5 w-fit rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+                    <x-button :href="route('kraepelin.take', ['mode' => $modeName])" small class="mt-5 w-fit">
                         Mulai {{ strtolower($modeLabels[$modeName] ?? $modeName) }}
-                    </a>
+                    </x-button>
                 </li>
             @endforeach
         </ul>

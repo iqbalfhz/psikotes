@@ -12,9 +12,7 @@ use function Pest\Laravel\post;
  */
 function figureReasoningToken(int $count = 10): string
 {
-    preg_match('/name="token" value="([^"]+)"/', get("/tes/penalaran-gambar/kerjakan?jumlah={$count}")->getContent(), $matches);
-
-    return $matches[1];
+    return tokenIn(get("/tes/penalaran-gambar/kerjakan?jumlah={$count}")->getContent());
 }
 
 /**

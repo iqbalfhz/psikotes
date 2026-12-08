@@ -10,7 +10,14 @@ use Random\Randomizer;
  */
 final class PlateGenerator
 {
-    private const CENTER = 200.0;
+    private const PLATE_SIZE = 400;
+
+    private const CENTER = self::PLATE_SIZE / 2;
+
+    /** The paper disc behind the dots. */
+    private const PAPER_RADIUS = 196;
+
+    private const PAPER_COLOUR = '#f1ede2';
 
     /** Dots stay inside this radius; the paper disc behind them is slightly larger. */
     private const DOT_AREA_RADIUS = 186.0;
@@ -22,7 +29,12 @@ final class PlateGenerator
 
     private const GRID_CELL = 18.0;
 
-    /** Pixels per glyph unit; each glyph is 6 × 10 units. */
+    /** Glyph box in glyph units. */
+    private const GLYPH_WIDTH = 6;
+
+    private const GLYPH_HEIGHT = 10;
+
+    /** Pixels per glyph unit. */
     private const GLYPH_SCALE = 19.0;
 
     private const GLYPH_SPACING = 1.6;
@@ -30,8 +42,11 @@ final class PlateGenerator
     /** Half the stroke width, in glyph units. */
     private const STROKE = 0.9;
 
+    /** Straight pieces per ellipse in the glyphs 0 and 8. */
+    private const ELLIPSE_SEGMENTS = 20;
+
     /**
-     * Digit outlines as polylines in a 6 × 10 box (y grows downwards).
+     * Digit outlines as polylines in the glyph box (y grows downwards).
      *
      * @var array<string, list<list<array{float, float}>>>
      */
@@ -59,8 +74,11 @@ final class PlateGenerator
             self::dots($number, $type, $seed),
         );
 
-        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">'
-            .'<circle cx="200" cy="200" r="196" fill="#f1ede2"/>'
+        $size = self::PLATE_SIZE;
+        $center = self::CENTER;
+
+        return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {$size} {$size}\" aria-hidden=\"true\" focusable=\"false\">"
+            .'<circle cx="'.$center.'" cy="'.$center.'" r="'.self::PAPER_RADIUS.'" fill="'.self::PAPER_COLOUR.'"/>'
             .implode('', $circles)
             .'</svg>';
     }
@@ -128,9 +146,9 @@ final class PlateGenerator
      */
     private static function overlapsNeighbour(float $x, float $y, float $radius, int $cellX, int $cellY, array $grid, array $dots): bool
     {
-        for ($dx = -1; $dx <= 1; $dx++) {
-            for ($dy = -1; $dy <= 1; $dy++) {
-                foreach ($grid[$cellX + $dx][$cellY + $dy] ?? [] as $index) {
+        for ($columnOffset = -1; $columnOffset <= 1; $columnOffset++) {
+            for ($rowOffset = -1; $rowOffset <= 1; $rowOffset++) {
+                foreach ($grid[$cellX + $columnOffset][$cellY + $rowOffset] ?? [] as $index) {
                     $other = $dots[$index];
                     if (hypot($x - $other['x'], $y - $other['y']) < $radius + $other['r'] + self::DOT_GAP) {
                         return true;
@@ -150,13 +168,13 @@ final class PlateGenerator
     private static function segments(string $number): array
     {
         $digits = str_split($number);
-        $width = count($digits) * 6 + (count($digits) - 1) * self::GLYPH_SPACING;
+        $width = count($digits) * self::GLYPH_WIDTH + (count($digits) - 1) * self::GLYPH_SPACING;
         $originX = self::CENTER - $width * self::GLYPH_SCALE / 2;
-        $originY = self::CENTER - 10 * self::GLYPH_SCALE / 2;
+        $originY = self::CENTER - self::GLYPH_HEIGHT * self::GLYPH_SCALE / 2;
         $segments = [];
 
         foreach ($digits as $position => $digit) {
-            $offsetX = $originX + $position * (6 + self::GLYPH_SPACING) * self::GLYPH_SCALE;
+            $offsetX = $originX + $position * (self::GLYPH_WIDTH + self::GLYPH_SPACING) * self::GLYPH_SCALE;
 
             foreach (self::glyph($digit) as $polyline) {
                 for ($index = 1; $index < count($polyline); $index++) {
@@ -193,8 +211,8 @@ final class PlateGenerator
     private static function ellipse(float $centerX, float $centerY, float $radiusX, float $radiusY): array
     {
         return array_map(
-            fn (int $step): array => [$centerX + $radiusX * cos($step * M_PI / 10), $centerY + $radiusY * sin($step * M_PI / 10)],
-            range(0, 20),
+            fn (int $step): array => [$centerX + $radiusX * cos($step * 2 * M_PI / self::ELLIPSE_SEGMENTS), $centerY + $radiusY * sin($step * 2 * M_PI / self::ELLIPSE_SEGMENTS)],
+            range(0, self::ELLIPSE_SEGMENTS),
         );
     }
 
@@ -207,9 +225,9 @@ final class PlateGenerator
 
         foreach ($segments as [$x1, $y1, $x2, $y2]) {
             $lengthSquared = ($x2 - $x1) ** 2 + ($y2 - $y1) ** 2;
-            $t = $lengthSquared > 0 ? max(0, min(1, (($x - $x1) * ($x2 - $x1) + ($y - $y1) * ($y2 - $y1)) / $lengthSquared)) : 0;
+            $alongSegment = $lengthSquared > 0 ? max(0, min(1, (($x - $x1) * ($x2 - $x1) + ($y - $y1) * ($y2 - $y1)) / $lengthSquared)) : 0;
 
-            if (hypot($x - ($x1 + $t * ($x2 - $x1)), $y - ($y1 + $t * ($y2 - $y1))) <= $limit) {
+            if (hypot($x - ($x1 + $alongSegment * ($x2 - $x1)), $y - ($y1 + $alongSegment * ($y2 - $y1))) <= $limit) {
                 return true;
             }
         }

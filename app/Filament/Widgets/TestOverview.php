@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Http\Controllers\TestController;
 use App\Models\Question;
+use App\Support\TestCatalog;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -52,35 +53,57 @@ class TestOverview extends TableWidget
      */
     private function tests(): array
     {
-        return collect(config('psikotes.tests'))
-            ->mapWithKeys(function (array $test): array {
-                $isBank = $test['format'] === 'pilihan-ganda' && ! isset($test['generator']);
-                $lengths = $test['format'] === 'pilihan-ganda' ? TestController::offeredLengths($test) : ($test['lengths'] ?? []);
-
-                $choices = match ($test['format']) {
-                    'koran' => implode(', ', array_column($test['modes'], 'columns')).' lajur',
-                    'pelat-warna' => implode(', ', array_column($test['modes'], 'plates')).' pelat',
-                    default => $lengths === [] ? '–' : implode(', ', array_keys($lengths)).' soal',
-                };
-
-                $availability = match (true) {
-                    $test['status'] !== 'tersedia' => 'Belum dibuka',
-                    $isBank && $lengths === [] => 'Soal kurang',
-                    default => 'Terbuka',
-                };
-
-                $questions = $isBank
-                    ? Question::forTest($test['slug'])->active()->count().' aktif dari '.Question::forTest($test['slug'])->count()
-                    : '–';
-
-                return [$test['slug'] => [
-                    'name' => $test['name'],
-                    'source' => $isBank ? 'Bank soal' : 'Dibuat kode',
-                    'availability' => $availability,
-                    'questions' => $questions,
-                    'choices' => $choices,
-                ]];
-            })
+        return TestCatalog::all()
+            ->mapWithKeys(fn (array $test): array => [$test['slug'] => $this->row($test)])
             ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $test
+     * @return array{name: string, source: string, availability: string, questions: string, choices: string}
+     */
+    private function row(array $test): array
+    {
+        $usesBank = TestCatalog::usesQuestionBank($test);
+        $lengths = $test['format'] === TestCatalog::FORMAT_MULTIPLE_CHOICE ? TestController::offeredLengths($test) : ($test['lengths'] ?? []);
+
+        return [
+            'name' => $test['name'],
+            'source' => $usesBank ? 'Bank soal' : 'Dibuat kode',
+            'availability' => $this->availability($test, $usesBank, $lengths),
+            'questions' => $usesBank ? $this->questionCounts($test['slug']) : '–',
+            'choices' => $this->choices($test, $lengths),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $test
+     * @param  array<int, int>  $lengths
+     */
+    private function availability(array $test, bool $usesBank, array $lengths): string
+    {
+        return match (true) {
+            $test['status'] !== TestCatalog::STATUS_AVAILABLE => 'Belum dibuka',
+            $usesBank && $lengths === [] => 'Soal kurang',
+            default => 'Terbuka',
+        };
+    }
+
+    private function questionCounts(string $slug): string
+    {
+        return Question::forTest($slug)->active()->count().' aktif dari '.Question::forTest($slug)->count();
+    }
+
+    /**
+     * @param  array<string, mixed>  $test
+     * @param  array<int, int>  $lengths
+     */
+    private function choices(array $test, array $lengths): string
+    {
+        return match ($test['format']) {
+            TestCatalog::FORMAT_KRAEPELIN => implode(', ', array_column($test['modes'], 'columns')).' lajur',
+            TestCatalog::FORMAT_COLOR_PLATES => implode(', ', array_column($test['modes'], 'plates')).' pelat',
+            default => $lengths === [] ? '–' : implode(', ', array_keys($lengths)).' soal',
+        };
     }
 }

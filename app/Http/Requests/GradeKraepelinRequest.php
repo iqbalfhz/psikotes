@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Controllers\KraepelinTestController;
+use App\Support\TestCatalog;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -22,7 +24,7 @@ class GradeKraepelinRequest extends FormRequest
      */
     public function rules(): array
     {
-        $pairsPerColumn = collect(config('psikotes.tests'))->firstWhere('slug', 'tes-koran')['digits_per_column'] - 1;
+        $pairsPerColumn = TestCatalog::find(KraepelinTestController::SLUG)['digits_per_column'] - 1;
 
         return [
             'token' => ['required', 'string'],

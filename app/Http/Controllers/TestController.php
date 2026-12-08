@@ -4,20 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GradeTestRequest;
 use App\Models\Question;
-use Illuminate\Contracts\Encryption\DecryptException;
+use App\Support\ChoiceResults;
+use App\Support\SessionToken;
+use App\Support\TestCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
-use Random\Randomizer;
 
 class TestController extends Controller
 {
-    /**
-     * Seconds allowed after the time limit for the automatic submit to arrive.
-     */
-    private const SUBMIT_GRACE_SECONDS = 15;
-
     /**
      * Show the introduction page with the lengths a visitor can choose.
      */
@@ -45,7 +40,7 @@ class TestController extends Controller
         $session = ['test' => $slug, 'count' => $count, 'started_at' => now()->getTimestamp()];
 
         if (isset($test['generator'])) {
-            $session['seed'] = (new Randomizer)->getInt(1, PHP_INT_MAX);
+            $session['seed'] = SessionToken::newSeed();
             $questions = $test['generator']::questions($session['seed'], $count);
         } else {
             $bankQuestions = Question::active()->forTest($slug)->inRandomOrder()->limit($count)->get(['id', 'body', 'options']);
@@ -57,7 +52,7 @@ class TestController extends Controller
             'test' => $test,
             'minutes' => $test['lengths'][$count],
             'questions' => $questions,
-            'token' => Crypt::encryptString(json_encode($session)),
+            'token' => SessionToken::encrypt($session),
         ]);
     }
 
@@ -67,49 +62,25 @@ class TestController extends Controller
     public function grade(GradeTestRequest $request, string $slug): View|RedirectResponse
     {
         $test = $this->availableTest($slug);
-        $session = $this->decodeToken($request->validated('token'), $test);
+        $token = $request->validated('token');
+        $session = $this->decodeToken($token, $test);
 
         if ($session === null) {
-            return to_route('tests.show', $slug)
-                ->with('status', 'Sesi tes tidak valid atau sudah kedaluwarsa. Silakan mulai lagi.');
+            return $this->invalidSession('tests.show', $slug);
         }
 
-        $answers = $request->validated('answers', []);
         $questions = isset($test['generator'])
             ? $test['generator']::questions($session['seed'], $session['count'])
             : $this->bankQuestions($slug, $session['questions']);
-
-        $results = collect($questions)
-            ->map(fn (array $question, int $index): array => $question + ['chosen' => $answers[$index] ?? null])
-            ->values();
         $minutes = $test['lengths'][$session['count']];
-        $elapsedSeconds = max(0, now()->getTimestamp() - $session['started_at']);
 
         return view('pages.tests.result', [
-            'attemptId' => hash('xxh128', $request->validated('token')),
+            'attemptId' => SessionToken::attemptId($token),
             'test' => $test,
             'count' => $session['count'],
             'minutes' => $minutes,
-            'results' => $results,
-            'correctCount' => $results->filter(fn (array $result): bool => $result['chosen'] === $result['answer'])->count(),
-            'unansweredCount' => $results->whereNull('chosen')->count(),
-            'elapsedSeconds' => $elapsedSeconds,
-            'isOvertime' => $elapsedSeconds > $minutes * 60 + self::SUBMIT_GRACE_SECONDS,
+            ...ChoiceResults::summarize($questions, $request->validated('answers', []), $session['started_at'], $minutes),
         ]);
-    }
-
-    /**
-     * Find an available multiple-choice test from config/psikotes.php, or abort with 404.
-     *
-     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, generator?: class-string, lengths: array<int, int>}
-     */
-    private function availableTest(string $slug): array
-    {
-        $test = collect(config('psikotes.tests'))->firstWhere('slug', $slug);
-
-        abort_unless($test !== null && $test['format'] === 'pilihan-ganda' && $test['status'] === 'tersedia', 404);
-
-        return $test;
     }
 
     /**
@@ -130,6 +101,14 @@ class TestController extends Controller
     }
 
     /**
+     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, generator?: class-string, lengths: array<int, int>}
+     */
+    private function availableTest(string $slug): array
+    {
+        return TestCatalog::available($slug, TestCatalog::FORMAT_MULTIPLE_CHOICE);
+    }
+
+    /**
      * The bank questions of a session keyed by their position on the take page; deleted ones drop out.
      *
      * @param  list<int>  $ids
@@ -146,20 +125,16 @@ class TestController extends Controller
     }
 
     /**
-     * Decrypt a session token; null when it is tampered with, belongs to another test or has an unknown length.
+     * The session in the token; null when it belongs to another test or has an unknown length.
      *
      * @param  array{slug: string, generator?: class-string, lengths: array<int, int>}  $test
      * @return array{test: string, count: int, started_at: int, seed?: int, questions?: list<int>}|null
      */
     private function decodeToken(string $token, array $test): ?array
     {
-        try {
-            $session = json_decode(Crypt::decryptString($token), true);
-        } catch (DecryptException) {
-            return null;
-        }
+        $session = SessionToken::decrypt($token);
 
-        $isValid = is_array($session)
+        $isValid = $session !== null
             && ($session['test'] ?? null) === $test['slug']
             && isset($test['lengths'][$session['count'] ?? 0], $session['started_at'])
             && (isset($test['generator']) ? is_int($session['seed'] ?? null) : is_array($session['questions'] ?? null));

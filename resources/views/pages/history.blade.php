@@ -1,3 +1,7 @@
+@php
+    use App\Support\TestCatalog;
+@endphp
+
 <x-layout title="Riwayat" description="Ringkasan hasil latihan yang tersimpan di browser ini." :indexable="false">
     <header class="max-w-2xl">
         <h1 class="text-4xl font-medium sm:text-5xl">Riwayat latihan</h1>
@@ -13,15 +17,15 @@
     <div data-history-empty hidden class="mt-12 max-w-xl rounded-box border border-dashed border-gray-950/15 px-6 py-8 dark:border-white/15">
         <p class="font-serif text-2xl font-medium">Belum ada hasil di browser ini.</p>
         <p class="mt-2 text-gray-600 dark:text-gray-300">Ringkasan hasil muncul di sini setelah Anda menyelesaikan sebuah tes.</p>
-        <a href="{{ route('tests.index') }}" class="mt-6 inline-block rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+        <x-button :href="route('tests.index')" class="mt-6 inline-block">
             Pilih tes
-        </a>
+        </x-button>
     </div>
 
     <div class="mt-12 flex flex-col gap-12">
-        @foreach (config('psikotes.tests') as $test)
+        @foreach (TestCatalog::all() as $test)
             <x-history-list :slug="$test['slug']" :heading="$test['name']">
-                @if ($test['status'] === 'tersedia')
+                @if ($test['status'] === TestCatalog::STATUS_AVAILABLE)
                     <a href="{{ route('tests.show', $test['slug']) }}" class="font-medium text-primary-700 underline decoration-primary-300 underline-offset-4 hover:decoration-primary-700 dark:text-primary-300 dark:decoration-primary-700">Latihan lagi</a>
                 @endif
             </x-history-list>

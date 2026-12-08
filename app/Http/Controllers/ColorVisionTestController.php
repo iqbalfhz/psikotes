@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\ColorVision\PlateGenerator;
 use App\Http\Requests\GradeColorVisionRequest;
-use Illuminate\Contracts\Encryption\DecryptException;
+use App\Support\SessionToken;
+use App\Support\TestCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
 use Random\Randomizer;
 
@@ -36,12 +36,10 @@ class ColorVisionTestController extends Controller
         $plates = $this->newPlates($test, $test['modes'][$modeName]['plates']);
 
         // The numbers only travel inside the encrypted token; the SVGs contain dots, not text.
-        $token = Crypt::encryptString(json_encode(['test' => self::SLUG, 'mode' => $modeName, 'plates' => $plates]));
-
         return view('pages.color-vision.take', [
             'test' => $test,
             'plates' => array_map(fn (array $plate): string => PlateGenerator::render($plate['number'], $plate['type'], $plate['seed']), $plates),
-            'token' => $token,
+            'token' => SessionToken::encrypt(['test' => self::SLUG, 'mode' => $modeName, 'plates' => $plates]),
         ]);
     }
 
@@ -51,11 +49,11 @@ class ColorVisionTestController extends Controller
     public function grade(GradeColorVisionRequest $request): View|RedirectResponse
     {
         $test = $this->test();
-        $session = $this->decodeToken($request->validated('token'), $test);
+        $token = $request->validated('token');
+        $session = $this->decodeToken($token, $test);
 
         if ($session === null) {
-            return to_route('color-vision.show')
-                ->with('status', 'Sesi tes tidak valid atau sudah kedaluwarsa. Silakan mulai lagi.');
+            return $this->invalidSession('color-vision.show');
         }
 
         $answers = $request->validated('answers', []);
@@ -73,7 +71,7 @@ class ColorVisionTestController extends Controller
         $errorCount = $testPlates->where('correct', false)->count();
 
         return view('pages.color-vision.result', [
-            'attemptId' => hash('xxh128', $request->validated('token')),
+            'attemptId' => SessionToken::attemptId($token),
             'test' => $test,
             'modeName' => $session['mode'],
             'results' => $results,
@@ -95,29 +93,20 @@ class ColorVisionTestController extends Controller
      */
     private function test(): array
     {
-        $test = collect(config('psikotes.tests'))->firstWhere('slug', self::SLUG);
-
-        abort_unless($test !== null && $test['format'] === 'pelat-warna' && $test['status'] === 'tersedia', 404);
-
-        return $test;
+        return TestCatalog::available(self::SLUG, TestCatalog::FORMAT_COLOR_PLATES);
     }
 
     /**
+     * The demonstration plate followed by the test plates.
+     *
      * @param  array{demo_number: string, numbers: list<string>}  $test
      * @return list<array{type: string, number: string, seed: int}>
      */
     private function newPlates(array $test, int $count): array
     {
         $random = new Randomizer;
-        $types = $random->shuffleArray([
-            ...array_fill(0, (int) ceil($count / 2), 'protan'),
-            ...array_fill(0, intdiv($count, 2), 'deutan'),
-        ]);
-
-        // Avoid repeating a number within one session whenever the list is long enough.
-        $numbers = count($test['numbers']) >= $count
-            ? $random->shuffleArray($test['numbers'])
-            : array_map(fn (): string => $test['numbers'][$random->getInt(0, count($test['numbers']) - 1)], range(1, $count));
+        $types = $this->plateTypes($random, $count);
+        $numbers = $this->plateNumbers($random, $test['numbers'], $count);
 
         $plates = [['type' => 'demo', 'number' => $test['demo_number'], 'seed' => $random->getInt(1, PHP_INT_MAX)]];
         foreach ($types as $index => $type) {
@@ -128,18 +117,42 @@ class ColorVisionTestController extends Controller
     }
 
     /**
+     * Protan and deutan plates in equal shares (protan gets the odd one), shuffled.
+     *
+     * @return list<string>
+     */
+    private function plateTypes(Randomizer $random, int $count): array
+    {
+        return $random->shuffleArray([
+            ...array_fill(0, (int) ceil($count / 2), 'protan'),
+            ...array_fill(0, intdiv($count, 2), 'deutan'),
+        ]);
+    }
+
+    /**
+     * A number per plate, without repeats whenever the list is long enough.
+     *
+     * @param  list<string>  $numbers
+     * @return list<string>
+     */
+    private function plateNumbers(Randomizer $random, array $numbers, int $count): array
+    {
+        if (count($numbers) >= $count) {
+            return $random->shuffleArray($numbers);
+        }
+
+        return array_map(fn (): string => $numbers[$random->getInt(0, count($numbers) - 1)], range(1, $count));
+    }
+
+    /**
      * @param  array{modes: array<string, array{plates: int, retry_errors: int}>}  $test
      * @return array{test: string, mode: string, plates: list<array{type: string, number: string, seed: int}>}|null
      */
     private function decodeToken(string $token, array $test): ?array
     {
-        try {
-            $session = json_decode(Crypt::decryptString($token), true);
-        } catch (DecryptException) {
-            return null;
-        }
+        $session = SessionToken::decrypt($token);
 
-        $isValid = is_array($session)
+        $isValid = $session !== null
             && ($session['test'] ?? null) === self::SLUG
             && isset($test['modes'][$session['mode'] ?? '']);
 

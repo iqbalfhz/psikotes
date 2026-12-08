@@ -10,9 +10,9 @@
                     <span class="font-serif text-2xl font-medium tabular-nums">{{ $count }}</span> soal
                     <span class="block text-sm text-gray-600 sm:inline dark:text-gray-300"><span class="hidden sm:inline">· </span>{{ $minutes }} menit</span>
                 </p>
-                <a href="{{ route($route, [...$parameters, 'jumlah' => $count]) }}" class="shrink-0 rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+                <x-button :href="route($route, [...$parameters, 'jumlah' => $count])" small class="shrink-0">
                     Mulai {{ $count }} soal
-                </a>
+                </x-button>
             </li>
         @endforeach
     </ul>

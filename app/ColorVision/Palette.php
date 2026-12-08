@@ -2,6 +2,7 @@
 
 namespace App\ColorVision;
 
+use App\Support\Chance;
 use InvalidArgumentException;
 use Random\Randomizer;
 use RuntimeException;
@@ -20,6 +21,32 @@ final class Palette
 
     /** Shades generated per side; dots pick one at random. */
     private const SHADES = 6;
+
+    /** Largest OKLab lightness offset of a shade. */
+    private const LIGHTNESS_JITTER = 0.06;
+
+    /** Largest relative change in chroma of a shade. */
+    private const CHROMA_JITTER = 0.12;
+
+    /** Cone indexes in an LMS vector. */
+    private const L_CONE = 0;
+
+    private const M_CONE = 1;
+
+    private const CHANNEL_MAX = 255;
+
+    /** Background picks tried before giving up on finding an in-gamut confusion colour. */
+    private const BACKGROUND_ATTEMPTS = 20;
+
+    /** Upper bound and number of halvings for the cone-shift search. */
+    private const MAX_CONE_SHIFT = 40.0;
+
+    private const SEARCH_STEPS = 40;
+
+    /** Demo plate colours, see demoBases(). */
+    private const DEMO_FIGURE = '#8a4a2a';
+
+    private const DEMO_BACKGROUND = '#c9cfae';
 
     /**
      * Background bases in sRGB hex: olive and green families, then orange families.
@@ -50,15 +77,18 @@ final class Palette
     {
         [$figure, $background] = match ($type) {
             'demo' => self::demoBases(),
-            'protan' => self::confusionBases(0, $random),
-            'deutan' => self::confusionBases(1, $random),
+            'protan' => self::confusionBases(self::L_CONE, $random),
+            'deutan' => self::confusionBases(self::M_CONE, $random),
             default => throw new InvalidArgumentException("Unknown plate type [{$type}]."),
         };
 
         // Both sides share the same noise, so on average they differ only by their base colours.
         $variations = [];
         for ($index = 0; $index < self::SHADES; $index++) {
-            $variations[] = [$random->getFloat(-0.06, 0.06), 1 + $random->getFloat(-0.12, 0.12)];
+            $variations[] = [
+                $random->getFloat(-self::LIGHTNESS_JITTER, self::LIGHTNESS_JITTER),
+                1 + $random->getFloat(-self::CHROMA_JITTER, self::CHROMA_JITTER),
+            ];
         }
 
         return [
@@ -91,10 +121,10 @@ final class Palette
      */
     public static function hexToLinear(string $hex): array
     {
-        $channels = array_map(fn (string $pair): float => hexdec($pair) / 255, str_split(ltrim($hex, '#'), 2));
+        $channels = array_map(fn (string $pair): float => hexdec($pair) / self::CHANNEL_MAX, str_split(ltrim($hex, '#'), 2));
 
         return array_map(
-            fn (float $c): float => $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
+            fn (float $channel): float => $channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4,
             $channels,
         );
     }
@@ -104,11 +134,11 @@ final class Palette
      */
     public static function linearToHex(array $linearRgb): string
     {
-        return '#'.implode('', array_map(function (float $c): string {
-            $c = max(0.0, min(1.0, $c));
-            $encoded = $c <= 0.0031308 ? 12.92 * $c : 1.055 * $c ** (1 / 2.4) - 0.055;
+        return '#'.implode('', array_map(function (float $channel): string {
+            $channel = max(0.0, min(1.0, $channel));
+            $encoded = $channel <= 0.0031308 ? 12.92 * $channel : 1.055 * $channel ** (1 / 2.4) - 0.055;
 
-            return str_pad(dechex((int) round($encoded * 255)), 2, '0', STR_PAD_LEFT);
+            return str_pad(dechex((int) round($encoded * self::CHANNEL_MAX)), 2, '0', STR_PAD_LEFT);
         }, $linearRgb));
     }
 
@@ -156,10 +186,10 @@ final class Palette
      */
     public static function distance(array $first, array $second): float
     {
-        $a = self::toOklab($first);
-        $b = self::toOklab($second);
+        $firstLab = self::toOklab($first);
+        $secondLab = self::toOklab($second);
 
-        return sqrt(($a[0] - $b[0]) ** 2 + ($a[1] - $b[1]) ** 2 + ($a[2] - $b[2]) ** 2);
+        return sqrt(($firstLab[0] - $secondLab[0]) ** 2 + ($firstLab[1] - $secondLab[1]) ** 2 + ($firstLab[2] - $secondLab[2]) ** 2);
     }
 
     /**
@@ -169,23 +199,23 @@ final class Palette
      */
     private static function demoBases(): array
     {
-        return [self::hexToLinear('#8a4a2a'), self::hexToLinear('#c9cfae')];
+        return [self::hexToLinear(self::DEMO_FIGURE), self::hexToLinear(self::DEMO_BACKGROUND)];
     }
 
     /**
-     * Background and a figure that differs from it only along one cone axis (0 = L, 1 = M).
+     * Background and a figure that differs from it only along one cone axis (L_CONE or M_CONE).
      *
      * @return array{array{float, float, float}, array{float, float, float}}
      */
     private static function confusionBases(int $coneAxis, Randomizer $random): array
     {
-        for ($attempt = 0; $attempt < 20; $attempt++) {
-            $greenish = $random->getInt(0, 1) === 1;
+        for ($attempt = 0; $attempt < self::BACKGROUND_ATTEMPTS; $attempt++) {
+            $greenish = ! Chance::coinFlip($random);
             $choices = $greenish ? self::GREENISH_BACKGROUNDS : self::ORANGISH_BACKGROUNDS;
             $background = self::hexToLinear($choices[$random->getInt(0, count($choices) - 1)]);
 
             // A redder figure needs more L (protan) or less M (deutan); a greener one the opposite.
-            $direction = ($coneAxis === 0) === $greenish ? 1.0 : -1.0;
+            $direction = ($coneAxis === self::L_CONE) === $greenish ? 1.0 : -1.0;
             $figure = self::shiftAlongCone($background, $coneAxis, $direction);
 
             if ($figure !== null) {
@@ -211,8 +241,8 @@ final class Palette
             return self::multiply(self::LMS_TO_RGB, $lms);
         };
 
-        [$low, $high] = [0.0, 40.0];
-        for ($step = 0; $step < 40; $step++) {
+        [$low, $high] = [0.0, self::MAX_CONE_SHIFT];
+        for ($step = 0; $step < self::SEARCH_STEPS; $step++) {
             $middle = ($low + $high) / 2;
             if (self::distance($shifted($middle), $background) < self::TEST_PLATE_DISTANCE) {
                 $low = $middle;

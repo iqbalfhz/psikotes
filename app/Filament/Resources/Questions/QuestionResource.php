@@ -8,6 +8,7 @@ use App\Filament\Resources\Questions\Pages\ListQuestions;
 use App\Filament\Resources\Questions\Schemas\QuestionForm;
 use App\Filament\Resources\Questions\Tables\QuestionsTable;
 use App\Models\Question;
+use App\Support\TestCatalog;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -49,9 +50,8 @@ class QuestionResource extends Resource
      */
     public static function testOptions(): array
     {
-        return collect(config('psikotes.tests'))
-            ->where('format', 'pilihan-ganda')
-            ->whereNull('generator')
+        return TestCatalog::all()
+            ->filter(TestCatalog::usesQuestionBank(...))
             ->pluck('name', 'slug')
             ->all();
     }

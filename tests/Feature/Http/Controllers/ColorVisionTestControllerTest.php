@@ -17,9 +17,7 @@ beforeEach(function () {
  */
 function colourPlateToken(string $mode = 'singkat'): string
 {
-    preg_match('/name="token" value="([^"]+)"/', get('/tes/buta-warna/kerjakan?mode='.$mode)->getContent(), $matches);
-
-    return $matches[1];
+    return tokenIn(get('/tes/buta-warna/kerjakan?mode='.$mode)->getContent());
 }
 
 /**
@@ -167,9 +165,9 @@ it('sends a tampered token back to the introduction with a message', function ()
 
 it('rejects a token issued by the multiple-choice test', function () {
     Question::factory()->count(10)->create();
-    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/penalaran-verbal/kerjakan?jumlah=10')->getContent(), $matches);
+    $token = tokenIn($this->get('/tes/penalaran-verbal/kerjakan?jumlah=10')->getContent());
 
-    $response = $this->post('/tes/buta-warna/hasil', ['token' => $matches[1]]);
+    $response = $this->post('/tes/buta-warna/hasil', ['token' => $token]);
 
     $response->assertRedirect('/tes/buta-warna');
     $response->assertSessionHas('status');

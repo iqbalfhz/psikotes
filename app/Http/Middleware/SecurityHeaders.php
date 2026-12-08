@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
+    /** One year. */
+    private const HSTS_MAX_AGE_SECONDS = 31_536_000;
+
     /**
      * Add browser security headers; local development is left alone because Herd and Boost inject inline scripts.
      *
@@ -33,7 +36,7 @@ class SecurityHeaders
         ]);
 
         if ($request->secure()) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+            $response->headers->set('Strict-Transport-Security', 'max-age='.self::HSTS_MAX_AGE_SECONDS);
         }
 
         return $response;

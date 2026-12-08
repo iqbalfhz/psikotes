@@ -14,9 +14,7 @@ use function Pest\Laravel\post;
  */
 function startedToken(string $slug = 'penalaran-verbal', int $count = 10): string
 {
-    preg_match('/name="token" value="([^"]+)"/', get("/tes/{$slug}/kerjakan?jumlah={$count}")->getContent(), $matches);
-
-    return $matches[1];
+    return tokenIn(get("/tes/{$slug}/kerjakan?jumlah={$count}")->getContent());
 }
 
 /**
@@ -172,14 +170,13 @@ it('scores correct, wrong and unanswered questions and explains each one', funct
 it('keeps each answer on its own question when a bank question is deleted during the session', function () {
     $questions = Question::factory()->count(10)->sequence(fn ($sequence): array => ['body' => 'SOAL-'.$sequence->index])->create();
     $html = get('/tes/penalaran-verbal/kerjakan?jumlah=10')->getContent();
-    preg_match('/name="token" value="([^"]+)"/', $html, $token);
     preg_match_all('/SOAL-\d+/', $html, $bodies);
     $first = $questions->firstWhere('body', $bodies[0][0]);
     $second = $questions->firstWhere('body', $bodies[0][1]);
     $first->delete();
 
     $response = $this->post('/tes/penalaran-verbal/hasil', [
-        'token' => $token[1],
+        'token' => tokenIn($html),
         'answers' => [0 => $first->answer, 1 => $second->answer],
     ]);
 

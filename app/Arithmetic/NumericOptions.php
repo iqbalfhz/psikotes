@@ -2,6 +2,7 @@
 
 namespace App\Arithmetic;
 
+use App\Models\Question;
 use Random\Randomizer;
 
 /**
@@ -9,7 +10,10 @@ use Random\Randomizer;
  */
 final class NumericOptions
 {
-    public const KEYS = ['A', 'B', 'C', 'D', 'E'];
+    /**
+     * How far above and below the answer near numbers are taken when the mistakes run out.
+     */
+    private const NEARBY_SPREAD = 6;
 
     /**
      * Four distractors around the answer with the answer at a random rank, so neither the order nor the position gives the key away.
@@ -19,8 +23,9 @@ final class NumericOptions
      */
     public static function around(Randomizer $random, int $answer, array $mistakes, int $max): array
     {
+        $distractorCount = count(Question::OPTION_KEYS) - 1;
         $nearby = [];
-        for ($offset = 1; $offset <= 6; $offset++) {
+        for ($offset = 1; $offset <= self::NEARBY_SPREAD; $offset++) {
             array_push($nearby, $answer + $offset, $answer - $offset);
         }
 
@@ -31,10 +36,10 @@ final class NumericOptions
         $below = array_values(array_filter($candidates, fn (int $value): bool => $value < $answer));
         $above = array_values(array_filter($candidates, fn (int $value): bool => $value > $answer));
 
-        $rank = $random->getInt(max(0, 4 - count($above)), min(4, count($below)));
-        $values = [...array_slice($below, 0, $rank), $answer, ...array_slice($above, 0, 4 - $rank)];
+        $rank = $random->getInt(max(0, $distractorCount - count($above)), min($distractorCount, count($below)));
+        $values = [...array_slice($below, 0, $rank), $answer, ...array_slice($above, 0, $distractorCount - $rank)];
         sort($values);
 
-        return [array_combine(self::KEYS, $values), self::KEYS[array_search($answer, $values, true)]];
+        return [array_combine(Question::OPTION_KEYS, $values), Question::OPTION_KEYS[array_search($answer, $values, true)]];
     }
 }

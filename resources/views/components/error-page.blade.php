@@ -8,7 +8,7 @@
     </header>
 
     <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <a href="{{ route('home') }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">Ke beranda</a>
+        <x-button :href="route('home')">Ke beranda</x-button>
         <a href="{{ route('tests.index') }}" class="text-sm font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Lihat daftar tes</a>
     </div>
 </x-layout>

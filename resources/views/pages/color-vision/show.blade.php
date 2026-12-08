@@ -60,9 +60,9 @@
                     <p class="mt-1 flex-1 text-gray-600 dark:text-gray-300">
                         {{ $mode['plates'] }} pelat uji dan 1 pelat contoh{{ $modeName === 'lengkap' ? '. Hasilnya lebih bisa diandalkan.' : '.' }}
                     </p>
-                    <a href="{{ route('color-vision.take', ['mode' => $modeName]) }}" class="mt-5 w-fit rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+                    <x-button :href="route('color-vision.take', ['mode' => $modeName])" small class="mt-5 w-fit">
                         Mulai {{ $modeName }}
-                    </a>
+                    </x-button>
                 </li>
             @endforeach
         </ul>

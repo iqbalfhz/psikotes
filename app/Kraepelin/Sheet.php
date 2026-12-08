@@ -12,8 +12,12 @@ use Random\Randomizer;
  */
 final class Sheet
 {
+    private const MIN_DIGIT = 1;
+
+    private const MAX_DIGIT = 9;
+
     /**
-     * Columns of digits 1–9; the same seed always gives the same sheet.
+     * Columns of digits MIN_DIGIT to MAX_DIGIT; the same seed always gives the same sheet.
      *
      * @return list<list<int>>
      */
@@ -22,7 +26,7 @@ final class Sheet
         $random = new Randomizer(new Xoshiro256StarStar($seed));
 
         return array_map(
-            fn (): array => array_map(fn (): int => $random->getInt(1, 9), range(1, $length)),
+            fn (): array => array_map(fn (): int => $random->getInt(self::MIN_DIGIT, self::MAX_DIGIT), range(1, $length)),
             range(1, $count),
         );
     }
@@ -40,26 +44,15 @@ final class Sheet
      */
     public static function score(array $columns, array $answers): array
     {
-        $perColumn = [];
-
-        foreach ($columns as $index => $digits) {
-            $typed = array_slice(str_split($answers[$index] ?? ''), 0, count($digits) - 1);
-            $correct = 0;
-
-            foreach ($typed as $pair => $digit) {
-                if ((int) $digit === ($digits[$pair] + $digits[$pair + 1]) % 10) {
-                    $correct++;
-                }
-            }
-
-            $perColumn[] = ['attempted' => count($typed), 'correct' => $correct, 'wrong' => count($typed) - $correct];
-        }
+        $perColumn = array_map(
+            fn (int $index): array => self::scoreColumn($columns[$index], $answers[$index] ?? ''),
+            array_keys($columns),
+        );
 
         $attempted = array_column($perColumn, 'attempted');
         $total = array_sum($attempted);
         $errors = array_sum(array_column($perColumn, 'wrong'));
         $half = intdiv(count($attempted), 2);
-        $mean = fn (array $values): float => $values === [] ? 0.0 : array_sum($values) / count($values);
 
         return [
             'columns' => $perColumn,
@@ -67,7 +60,40 @@ final class Sheet
             'errors' => $errors,
             'accuracy' => $total === 0 ? 0.0 : round(($total - $errors) / $total * 100, 1),
             'range' => max($attempted) - min($attempted),
-            'trend' => round($mean(array_slice($attempted, -$half)) - $mean(array_slice($attempted, 0, $half)), 1),
+            'trend' => round(self::mean(array_slice($attempted, -$half)) - self::mean(array_slice($attempted, 0, $half)), 1),
         ];
+    }
+
+    /**
+     * Typed digits beyond the last pair of the column are ignored.
+     *
+     * @param  list<int>  $digits
+     * @return array{attempted: int, correct: int, wrong: int}
+     */
+    private static function scoreColumn(array $digits, string $answer): array
+    {
+        $typed = array_slice(str_split($answer), 0, count($digits) - 1);
+        $correct = 0;
+
+        foreach ($typed as $pair => $digit) {
+            if ((int) $digit === self::lastDigit($digits[$pair] + $digits[$pair + 1])) {
+                $correct++;
+            }
+        }
+
+        return ['attempted' => count($typed), 'correct' => $correct, 'wrong' => count($typed) - $correct];
+    }
+
+    private static function lastDigit(int $number): int
+    {
+        return $number % 10;
+    }
+
+    /**
+     * @param  list<int>  $values
+     */
+    private static function mean(array $values): float
+    {
+        return $values === [] ? 0.0 : array_sum($values) / count($values);
     }
 }

@@ -74,9 +74,9 @@
     </p>
 
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href="{{ route('kraepelin.take', ['mode' => $modeName]) }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+        <x-button :href="route('kraepelin.take', ['mode' => $modeName])">
             Ulangi dengan lajur baru
-        </a>
+        </x-button>
         @if ($otherMode)
             <a href="{{ route('kraepelin.take', ['mode' => $otherMode]) }}" class="text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600">
                 Coba versi {{ $otherMode }}

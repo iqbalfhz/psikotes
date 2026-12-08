@@ -2,6 +2,7 @@
 
 namespace App\Arithmetic;
 
+use App\Support\Chance;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 
@@ -13,7 +14,7 @@ final class QuestionGenerator
 {
     public const KINDS = ['tambah', 'kurang', 'kali', 'bagi', 'persen', 'pecahan', 'desimal', 'kuadrat', 'kurung', 'campuran', 'akar', 'pangkat-tiga', 'kurung-ganda'];
 
-    private const MAX = 9999;
+    private const MAX_ANSWER = 9999;
 
     /**
      * Fractions in lowest terms, as [numerator, denominator].
@@ -21,30 +22,18 @@ final class QuestionGenerator
     private const FRACTIONS = [[1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [1, 8], [3, 8], [5, 8], [7, 8]];
 
     /**
-     * Kinds are dealt from a shuffled deck, so every kind appears before any repeats.
-     *
+     * Percentages that have a quick mental route (a tenth, a quarter, a half, or sums of those).
+     */
+    private const PERCENTAGES = [5, 10, 15, 20, 25, 50, 75];
+
+    /**
      * @return list<array{kind: string, body: string, options: array<string, string>, answer: string, explanation: string}>
      */
     public static function questions(int $seed, int $count): array
     {
         $random = new Randomizer(new Xoshiro256StarStar($seed));
-        $questions = [];
-        $deck = [];
 
-        while (count($questions) < $count) {
-            if ($deck === []) {
-                $deck = $random->shuffleArray(self::KINDS);
-            }
-            $kind = array_pop($deck);
-
-            do {
-                $question = self::question($random, $kind);
-            } while (isset($questions[$question['body']]));
-
-            $questions[$question['body']] = $question;
-        }
-
-        return array_values($questions);
+        return QuestionDeck::deal($random, self::KINDS, $count, fn (string $kind): array => self::question($random, $kind));
     }
 
     /**
@@ -68,12 +57,12 @@ final class QuestionGenerator
             'kurung-ganda' => self::doubleBrackets($random),
         };
 
-        [$options, $key] = NumericOptions::around($random, $answer, $mistakes, self::MAX);
+        [$options, $key] = NumericOptions::around($random, $answer, $mistakes, self::MAX_ANSWER);
 
         return [
             'kind' => $kind,
             'body' => "{$expression} = …",
-            'options' => array_map(self::number(...), $options),
+            'options' => array_map(self::formatNumber(...), $options),
             'answer' => $key,
             'explanation' => $explanation,
         ];
@@ -87,15 +76,15 @@ final class QuestionGenerator
     private static function addition(Randomizer $random): array
     {
         do {
-            $first = $random->getInt(0, 1) === 0 ? $random->getInt(25, 89) : $random->getInt(101, 899);
+            $first = Chance::coinFlip($random) ? $random->getInt(25, 89) : $random->getInt(101, 899);
             $second = $random->getInt(13, 89);
         } while ($second % 10 === 0 || $first % 10 + $second % 10 < 10);
 
         $tens = $second - $second % 10;
         $answer = $first + $second;
-        $explanation = self::number($first).' + '.$tens.' = '.self::number($first + $tens).', lalu '.self::number($first + $tens).' + '.($second % 10).' = '.self::number($answer).'.';
+        $explanation = self::formatNumber($first).' + '.$tens.' = '.self::formatNumber($first + $tens).', lalu '.self::formatNumber($first + $tens).' + '.($second % 10).' = '.self::formatNumber($answer).'.';
 
-        return [self::number($first).' + '.$second, $answer, $explanation, [$answer - 10, $answer + 10]];
+        return [self::formatNumber($first).' + '.$second, $answer, $explanation, [$answer - 10, $answer + 10]];
     }
 
     /**
@@ -105,7 +94,7 @@ final class QuestionGenerator
      */
     private static function subtraction(Randomizer $random): array
     {
-        if ($random->getInt(1, 4) === 1) {
+        if (Chance::oneIn($random, 4)) {
             do {
                 $second = $random->getInt(101, 899);
             } while ($second % 100 === 0 || $second % 10 === 0);
@@ -134,7 +123,7 @@ final class QuestionGenerator
      */
     private static function multiplication(Randomizer $random): array
     {
-        if ($random->getInt(1, 3) === 1) {
+        if (Chance::oneIn($random, 3)) {
             $first = $random->getInt(12, 89);
             $answer = $first * 11;
             $explanation = "{$first} × 10 = ".($first * 10).', lalu '.($first * 10)." + {$first} = {$answer}.";
@@ -170,7 +159,7 @@ final class QuestionGenerator
      */
     private static function percentage(Randomizer $random): array
     {
-        $percent = [5, 10, 15, 20, 25, 50, 75][$random->getInt(0, 6)];
+        $percent = self::PERCENTAGES[$random->getInt(0, count(self::PERCENTAGES) - 1)];
         $whole = match ($percent) {
             10 => 10 * $random->getInt(4, 99),
             20 => 10 * $random->getInt(4, 50),
@@ -181,7 +170,7 @@ final class QuestionGenerator
         $answer = intdiv($whole * $percent, 100);
         $tenth = intdiv($whole, 10);
         $quarter = intdiv($whole, 4);
-        $shownWhole = self::number($whole);
+        $shownWhole = self::formatNumber($whole);
 
         $explanation = match ($percent) {
             10 => "10% sama dengan sepersepuluh: {$shownWhole} : 10 = {$answer}.",
@@ -248,7 +237,7 @@ final class QuestionGenerator
     {
         $first = $random->getInt(6, 15);
         $second = $random->getInt(2, $first - 1);
-        $isDifference = $random->getInt(0, 1) === 0;
+        $isDifference = Chance::coinFlip($random);
         $answer = $isDifference ? $first ** 2 - $second ** 2 : $first ** 2 + $second ** 2;
         $operator = $isDifference ? '−' : '+';
 
@@ -265,7 +254,7 @@ final class QuestionGenerator
      */
     private static function brackets(Randomizer $random): array
     {
-        if ($random->getInt(0, 1) === 0) {
+        if (Chance::coinFlip($random)) {
             $divisor = $random->getInt(3, 9);
             $sum = $divisor * $random->getInt(4, 20);
             $first = $random->getInt(intdiv($sum, 4) + 1, intdiv($sum * 3, 4));
@@ -295,7 +284,7 @@ final class QuestionGenerator
         $third = $random->getInt(3, 9);
         $product = $second * $third;
 
-        if ($random->getInt(0, 1) === 0) {
+        if (Chance::coinFlip($random)) {
             $first = $random->getInt(10, 60);
             $answer = $first + $product;
             [$operator, $leftToRight] = ['+', ($first + $second) * $third];
@@ -321,7 +310,7 @@ final class QuestionGenerator
         $root = $random->getInt(6, 20);
         $square = $root ** 2;
 
-        if ($random->getInt(0, 1) === 0) {
+        if (Chance::coinFlip($random)) {
             $other = $random->getInt(5, 60);
             $answer = $root + $other;
 
@@ -342,7 +331,7 @@ final class QuestionGenerator
         do {
             $first = $random->getInt(3, 9);
             $second = $random->getInt(2, 9);
-            $isDifference = $random->getInt(0, 1) === 0;
+            $isDifference = Chance::coinFlip($random);
         } while ($isDifference && $first ** 3 <= $second ** 2);
 
         $cube = $first ** 3;
@@ -367,7 +356,7 @@ final class QuestionGenerator
         $subtrahend = $random->getInt(2, 9);
         $minuend = $subtrahend + $difference;
 
-        if ($random->getInt(0, 1) === 0) {
+        if (Chance::coinFlip($random)) {
             $quotient = $random->getInt(4, 15);
             $sum = $difference * $quotient;
             $first = $random->getInt(intdiv($sum, 4) + 1, intdiv($sum * 3, 4));
@@ -394,7 +383,7 @@ final class QuestionGenerator
         ];
     }
 
-    private static function number(int $value): string
+    private static function formatNumber(int $value): string
     {
         return number_format($value, 0, ',', '.');
     }
