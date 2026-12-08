@@ -33,7 +33,7 @@ it('flags a bank test that has too few active questions for the shortest length'
 });
 
 it('marks a test that is not open on the site', function () {
-    config()->set('psikotes.tests.0.status', 'segera');
+    config()->set(testConfigKey('deret-angka').'.status', 'segera');
     $this->actingAs(panelUserWith(['View:TestOverview']));
 
     $component = Livewire::test(TestOverview::class);

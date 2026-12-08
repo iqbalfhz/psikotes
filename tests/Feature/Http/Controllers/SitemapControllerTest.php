@@ -1,7 +1,7 @@
 <?php
 
 it('lists the public pages and every available test in the sitemap', function () {
-    config()->set('psikotes.tests.1.status', 'segera');
+    config()->set(testConfigKey('penalaran-verbal').'.status', 'segera');
 
     $response = $this->get('/sitemap.xml');
 
@@ -17,6 +17,7 @@ it('lists the public pages and every available test in the sitemap', function ()
         route('tests.show', 'penalaran-gambar'),
         route('tests.show', 'hitung-cepat'),
         route('tests.show', 'tes-koran'),
+        route('tests.show', 'ketelitian'),
         route('tests.show', 'buta-warna'),
     ]);
 });

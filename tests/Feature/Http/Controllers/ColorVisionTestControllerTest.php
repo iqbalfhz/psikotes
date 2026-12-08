@@ -9,7 +9,7 @@ use function Pest\Laravel\get;
 
 beforeEach(function () {
     // Every test plate shows 56 and the demonstration plate 12, so the expected answers are known.
-    config()->set('psikotes.tests.5.numbers', ['56']);
+    config()->set(testConfigKey('buta-warna').'.numbers', ['56']);
 });
 
 /**
@@ -40,7 +40,7 @@ it('offers a short and a full test after the screen preparation', function () {
 });
 
 it('returns 404 while the colour plate test is not available', function (string $uri) {
-    config()->set('psikotes.tests.5.status', 'segera');
+    config()->set(testConfigKey('buta-warna').'.status', 'segera');
 
     $response = $this->get($uri);
 
@@ -120,7 +120,7 @@ it('counts an unseen plate as unread and lists it', function () {
 });
 
 it('does not repeat a number within a full session with the configured numbers', function () {
-    config()->set('psikotes.tests.5.numbers', (require config_path('psikotes.php'))['tests'][5]['numbers']);
+    config()->set(testConfigKey('buta-warna').'.numbers', collect(configuredTests())->firstWhere('slug', 'buta-warna')['numbers']);
     $token = colourPlateToken('lengkap');
 
     $response = $this->post('/tes/buta-warna/hasil', ['token' => $token]);
@@ -132,7 +132,7 @@ it('does not repeat a number within a full session with the configured numbers',
 });
 
 it('accepts a number typed with a leading zero', function () {
-    config()->set('psikotes.tests.5.numbers', ['5']);
+    config()->set(testConfigKey('buta-warna').'.numbers', ['5']);
     $token = colourPlateToken();
 
     $response = $this->post('/tes/buta-warna/hasil', ['token' => $token, 'answers' => ['12', ...array_fill(0, 10, '05')]]);

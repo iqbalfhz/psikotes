@@ -66,7 +66,7 @@ it('tells visitors when a bank test has too few active questions', function () {
 });
 
 it('returns 404 for a test that cannot be taken', function (string $uri) {
-    config()->set('psikotes.tests.1.status', 'segera');
+    config()->set(testConfigKey('penalaran-verbal').'.status', 'segera');
 
     $response = $this->get($uri);
 
@@ -78,7 +78,7 @@ it('returns 404 for a test that cannot be taken', function (string $uri) {
 ]);
 
 it('returns 404 when grading a test that cannot be taken', function () {
-    config()->set('psikotes.tests.1.status', 'segera');
+    config()->set(testConfigKey('penalaran-verbal').'.status', 'segera');
 
     $response = $this->post('/tes/penalaran-verbal/hasil', ['token' => 'apa-saja']);
 
@@ -87,7 +87,7 @@ it('returns 404 when grading a test that cannot be taken', function () {
 
 it('does not run a test of another format through the multiple-choice engine', function () {
     // Penalaran verbal has no dedicated route, so this request reaches the generic engine.
-    config()->set('psikotes.tests.1.format', 'koran');
+    config()->set(testConfigKey('penalaran-verbal').'.format', 'koran');
     Question::factory()->count(10)->create();
 
     $response = $this->get('/tes/penalaran-verbal/kerjakan?jumlah=10');
@@ -118,6 +118,17 @@ it('serves the chosen number of generated questions with a matching timer', func
     'number series, 10' => ['deret-angka', 10, 10],
     'number series, 30' => ['deret-angka', 30, 30],
     'quick arithmetic, 20' => ['hitung-cepat', 20, 10],
+    'data comparison, 30' => ['ketelitian', 30, 12],
+]);
+
+it('gives every option its own row only in tests whose options are data to compare', function (string $slug, int $stackedQuestions) {
+    $response = $this->get("/tes/{$slug}/kerjakan?jumlah=10");
+
+    $response->assertOk();
+    expect(substr_count($response->getContent(), 'flex gap-2 flex-col'))->toBe($stackedQuestions);
+})->with([
+    'data comparison' => ['ketelitian', 10],
+    'number series' => ['deret-angka', 0],
 ]);
 
 it('serves the chosen number of active questions from the requested bank test only', function () {
@@ -165,7 +176,7 @@ it('scores correct, wrong and unanswered questions and explains each one', funct
         ->toMatch('#Salah</dt>\s*<dd[^>]*>1</dd>#')
         ->toMatch('#Tidak dijawab</dt>\s*<dd[^>]*>8</dd>#')
         ->and(substr_count($response->getContent(), 'leading-relaxed text-gray-700'))->toBe(10);
-})->with(['bank' => 'penalaran-verbal', 'number series' => 'deret-angka', 'quick arithmetic' => 'hitung-cepat']);
+})->with(['bank' => 'penalaran-verbal', 'number series' => 'deret-angka', 'quick arithmetic' => 'hitung-cepat', 'data comparison' => 'ketelitian']);
 
 it('keeps each answer on its own question when a bank question is deleted during the session', function () {
     $questions = Question::factory()->count(10)->sequence(fn ($sequence): array => ['body' => 'SOAL-'.$sequence->index])->create();

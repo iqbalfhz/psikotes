@@ -58,7 +58,7 @@ it('never writes the number as text into the SVG', function () {
 });
 
 it('draws every number in the colour plate list with enough figure dots', function () {
-    $numbers = (require dirname(__DIR__, 3).'/config/psikotes.php')['tests'][5]['numbers'];
+    $numbers = collect(configuredTests())->firstWhere('slug', 'buta-warna')['numbers'];
 
     expect($numbers)->toHaveCount(30);
     foreach ($numbers as $number) {

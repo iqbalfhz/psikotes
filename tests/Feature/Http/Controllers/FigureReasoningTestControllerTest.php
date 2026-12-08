@@ -67,7 +67,7 @@ it('returns 404 for a length that does not exist', function (string $query) {
 })->with(['unknown length' => '?jumlah=15', 'no length' => '']);
 
 it('returns 404 while the figure reasoning test is not available', function () {
-    config()->set('psikotes.tests.2.status', 'segera');
+    config()->set(testConfigKey('penalaran-gambar').'.status', 'segera');
 
     $response = $this->get('/tes/penalaran-gambar');
 

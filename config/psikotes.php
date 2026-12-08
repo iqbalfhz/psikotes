@@ -1,6 +1,7 @@
 <?php
 
 use App\Arithmetic\QuestionGenerator as ArithmeticGenerator;
+use App\DataComparison\QuestionGenerator as DataComparisonGenerator;
 use App\NumberSeries\QuestionGenerator as NumberSeriesGenerator;
 
 return [
@@ -70,6 +71,18 @@ return [
                 'singkat' => ['columns' => 10, 'seconds' => 20],
                 'sedang' => ['columns' => 20, 'seconds' => 30],
             ],
+        ],
+        [
+            'slug' => 'ketelitian',
+            'name' => 'Ketelitian',
+            'category' => 'Psikotes kerja',
+            'description' => 'Bandingkan nama, alamat, nomor, dan kode, lalu pilih yang sama persis dengan data di soal.',
+            'format' => 'pilihan-ganda',
+            'status' => 'tersedia',
+            'generator' => DataComparisonGenerator::class,
+            'lengths' => [10 => 4, 20 => 8, 30 => 12],
+            // Satu pilihan per baris, supaya data tidak terpotong di tengah dan semua pilihan sejajar untuk dibandingkan.
+            'stacked_options' => true,
         ],
         [
             'slug' => 'buta-warna',

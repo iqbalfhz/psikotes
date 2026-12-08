@@ -97,3 +97,27 @@ function tokenIn(string $html): string
 
     return $matches[1];
 }
+
+/**
+ * The tests as written in config/psikotes.php, readable in unit tests that do not boot the app.
+ *
+ * @return list<array<string, mixed>>
+ */
+function configuredTests(): array
+{
+    return (require dirname(__DIR__).'/config/psikotes.php')['tests'];
+}
+
+/**
+ * Config key of a test, found by slug so inserting a test into the config does not shift it.
+ */
+function testConfigKey(string $slug): string
+{
+    $index = array_search($slug, array_column(configuredTests(), 'slug'), true);
+
+    if ($index === false) {
+        throw new InvalidArgumentException("config/psikotes.php has no test with slug [{$slug}].");
+    }
+
+    return "psikotes.tests.{$index}";
+}

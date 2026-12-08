@@ -1,3 +1,7 @@
+@php
+    use App\Models\Question;
+@endphp
+
 <x-layout :indexable="false" :title="'Hasil '.$test['name']" :description="$test['description']">
     <x-choice-result-summary :$test :$count :$minutes :total="$results->count()" :$correctCount :$wrongCount :$unansweredCount :$elapsedSeconds :$isOvertime :$attemptId>
         <x-button :href="route('tests.take', ['slug' => $test['slug'], 'jumlah' => $count])">
@@ -15,12 +19,13 @@
             @foreach ($results as $result)
                 @php
                     $chosen = $result['chosen'];
+                    $isLongBody = mb_strlen($result['body']) > Question::LONG_BODY_LENGTH;
                 @endphp
                 <li class="grid grid-cols-[2.5rem_1fr] gap-x-4 px-5 py-6 sm:grid-cols-[3rem_1fr] sm:gap-x-6 sm:px-7">
                     <span class="font-serif text-2xl leading-none text-gray-500 tabular-nums dark:text-gray-400">{{ sprintf('%02d', $loop->iteration) }}</span>
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                            <p @class(['font-serif tracking-wide', 'text-2xl' => mb_strlen($result['body']) <= 80, 'text-xl leading-snug' => mb_strlen($result['body']) > 80])>{{ $result['body'] }}</p>
+                            <p @class(['font-serif tracking-wide', 'text-2xl' => ! $isLongBody, 'text-xl leading-snug' => $isLongBody])>{{ $result['body'] }}</p>
                             <x-answer-badge :$chosen :answer="$result['answer']" />
                         </div>
 

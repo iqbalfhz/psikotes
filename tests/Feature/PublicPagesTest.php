@@ -32,7 +32,7 @@ it('marks only the current page in the navigation', function () {
 });
 
 it('lists every planned test on the home page and links only the available ones', function () {
-    config()->set('psikotes.tests.1.status', 'segera');
+    config()->set(testConfigKey('penalaran-verbal').'.status', 'segera');
 
     $response = $this->get('/');
 
@@ -43,6 +43,7 @@ it('lists every planned test on the home page and links only the available ones'
         'Penalaran gambar',
         'Hitung cepat',
         'Tes koran (Kraepelin/Pauli)',
+        'Ketelitian',
         'Tes buta warna',
     ]);
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
@@ -52,7 +53,7 @@ it('lists every planned test on the home page and links only the available ones'
 });
 
 it('offers a start link on the tests page only for the available tests', function () {
-    config()->set('psikotes.tests.1.status', 'segera');
+    config()->set(testConfigKey('penalaran-verbal').'.status', 'segera');
 
     $response = $this->get('/tes');
 
@@ -60,7 +61,7 @@ it('offers a start link on the tests page only for the available tests', functio
     $response->assertSee('href="'.route('tests.show', 'deret-angka').'"', false);
     $response->assertSee('href="'.route('color-vision.show').'"', false);
     $response->assertDontSee('href="'.route('tests.show', 'penalaran-verbal').'"', false);
-    expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(5);
+    expect(substr_count($response->getContent(), 'Mulai latihan'))->toBe(6);
 });
 
 it('groups the tests page by category with work psychotests first', function () {
@@ -71,6 +72,7 @@ it('groups the tests page by category with work psychotests first', function () 
         'Psikotes kerja',
         'Deret angka',
         'Tes koran (Kraepelin/Pauli)',
+        'Ketelitian',
         'Tes buta warna',
         'Baca angka yang tersembunyi di pelat titik berwarna',
     ]);

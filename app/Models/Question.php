@@ -23,6 +23,16 @@ class Question extends Model
     public const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
 
     /**
+     * Question text longer than this is set smaller on the take and result pages.
+     */
+    public const LONG_BODY_LENGTH = 80;
+
+    /**
+     * Options longer than this get a row each instead of sharing one.
+     */
+    public const LONG_OPTION_LENGTH = 24;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

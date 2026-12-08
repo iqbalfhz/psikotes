@@ -61,7 +61,7 @@ it('returns 404 for a length that does not exist', function (string $query) {
 })->with(['unknown length' => '?mode=lama', 'no length' => '']);
 
 it('returns 404 while the newspaper test is not available', function () {
-    config()->set('psikotes.tests.4.status', 'segera');
+    config()->set(testConfigKey('tes-koran').'.status', 'segera');
 
     $response = $this->get('/tes/tes-koran');
 
