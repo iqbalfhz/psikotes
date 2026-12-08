@@ -15,7 +15,7 @@ Latihan di sini bukan tes psikologi resmi. Batasannya dijelaskan di halaman Disc
 | Tes koran (Kraepelin/Pauli) | Lajur angka dibuat kode, hasil ditampilkan per lajur |
 | Tes buta warna | Pelat titik berwarna dibuat kode |
 
-Daftar tes diatur di `config/psikotes.php`. Saat tes dimulai, halaman soal membawa token terenkripsi. Penilaian membaca token itu tanpa menulis apa pun ke database, jadi jawaban dan skor pengunjung tidak tersimpan.
+Daftar tes diatur di `config/psikotes.php`. Saat tes dimulai, halaman soal membawa token terenkripsi. Penilaian membaca token itu tanpa menulis apa pun ke database, jadi jawaban dan skor pengunjung tidak tersimpan di server. Ringkasan skor hanya disimpan di `localStorage` browser pengunjung untuk halaman Riwayat.
 
 Panel admin di `/admin` dipakai untuk mengelola bank soal dan akun admin.
 

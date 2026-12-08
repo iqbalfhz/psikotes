@@ -53,7 +53,16 @@
             Pilih jumlah soal lain
         </a>
     </div>
-    <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">Hasil ini tidak disimpan. Kalau halaman ditutup, hasilnya hilang.</p>
+    <p class="mt-4 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+        <x-history-entry
+            :attempt="$attemptId"
+            :test="$test['slug']"
+            :detail="$count.' soal, '.$minutes.' menit'"
+            :score="$correctCount.' / '.$results->count().' benar'"
+            :extra="intdiv($elapsedSeconds, 60).' menit '.($elapsedSeconds % 60).' detik'.($isOvertime ? ' · lewat batas waktu' : '')"
+        />
+        Pembahasan di bawah tidak ikut tersimpan.
+    </p>
 
     <section aria-labelledby="judul-pembahasan" class="mt-16">
         <h2 id="judul-pembahasan" class="text-3xl font-medium">Pembahasan</h2>

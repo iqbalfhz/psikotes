@@ -157,3 +157,21 @@ it('keeps Daftar tes marked in the navigation on the colour plate pages', functi
     $response->assertOk();
     expect($response->getContent())->toMatch('#href="[^"]*/tes"\s+aria-current="page"#');
 });
+
+it('hands the browser history a summary that stays the same for a resent page', function () {
+    $token = colourPlateToken();
+
+    $first = $this->post('/tes/buta-warna/hasil', ['token' => $token, 'answers' => plateAnswers('12', 8)]);
+    $resent = $this->post('/tes/buta-warna/hasil', ['token' => $token, 'answers' => plateAnswers('12', 8)]);
+    $other = $this->post('/tes/buta-warna/hasil', ['token' => colourPlateToken(), 'answers' => plateAnswers('12', 10)]);
+
+    $first->assertSee('href="'.route('history').'"', false);
+    expect(historyEntry($first))->toMatchArray([
+        'test' => 'buta-warna',
+        'detail' => '10 pelat uji',
+        'score' => '8 / 10 pelat terbaca',
+        'extra' => 'Ada pelat yang terlewat',
+    ])
+        ->and(historyEntry($resent)['id'])->toBe(historyEntry($first)['id'])
+        ->and(historyEntry($other)['id'])->not->toBe(historyEntry($first)['id']);
+});

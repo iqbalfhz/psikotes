@@ -10,8 +10,8 @@
     $navigation = [
         'home' => 'Beranda',
         'tests.index' => 'Daftar tes',
+        'history' => 'Riwayat',
         'about' => 'Tentang',
-        'disclaimer' => 'Disclaimer',
     ];
 @endphp
 
@@ -79,14 +79,14 @@
                 </svg>
             </button>
 
-            <nav aria-label="Navigasi utama" class="-mx-3 w-full overflow-x-auto sm:mx-0 sm:ml-auto sm:w-auto">
+            <nav aria-label="Navigasi utama" class="-mx-2 w-full overflow-x-auto sm:mx-0 sm:ml-auto sm:w-auto">
                 <ul class="flex gap-1 text-sm font-medium">
                     @foreach ($navigation as $routeName => $label)
                         <li>
                             <a
                                 href="{{ route($routeName) }}"
                                 @if (request()->routeIs(...($routeName === 'tests.index' ? ['tests.*', 'color-vision.*', 'kraepelin.*', 'figure-reasoning.*'] : [$routeName]))) aria-current="page" @endif
-                                class="block rounded-full px-3 py-1.5 whitespace-nowrap text-gray-600 transition hover:text-gray-950 aria-[current=page]:bg-primary-100/70 aria-[current=page]:text-primary-800 dark:text-gray-400 dark:hover:text-white dark:aria-[current=page]:bg-primary-400/15 dark:aria-[current=page]:text-primary-200"
+                                class="block rounded-full px-2 py-1.5 whitespace-nowrap sm:px-3 text-gray-600 transition hover:text-gray-950 aria-[current=page]:bg-primary-100/70 aria-[current=page]:text-primary-800 dark:text-gray-400 dark:hover:text-white dark:aria-[current=page]:bg-primary-400/15 dark:aria-[current=page]:text-primary-200"
                             >
                                 {{ $label }}
                             </a>

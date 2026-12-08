@@ -63,7 +63,14 @@
     </section>
 
     <p class="mt-6 max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-        Ini gambaran latihan, bukan skor resmi. Setiap lembaga memakai norma penilaiannya sendiri. Hasil ini tidak disimpan.
+        Ini gambaran latihan, bukan skor resmi. Setiap lembaga memakai norma penilaiannya sendiri.
+        <x-history-entry
+            :attempt="$attemptId"
+            :test="$test['slug']"
+            :detail="$mode['columns'].' lajur × '.$mode['seconds'].' detik'"
+            :score="'Kecepatan '.$aspects[0]['value'].' · Ketelitian '.$aspects[1]['value']"
+            :extra="'Keajegan '.$aspects[2]['value'].' · Ketahanan '.$aspects[3]['value']"
+        />
     </p>
 
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">

@@ -77,7 +77,7 @@ Motif khas situs adalah lembar jawaban (LJK) dari CSS di beranda. Kalau butuh hi
 - Bahasa Indonesia baku dengan sapaan "Anda". Judul memakai huruf kapital hanya di awal kalimat ("Daftar tes", bukan "Daftar Tes").
 - Hanya fakta yang benar. Tidak ada statistik, testimoni, jumlah pengguna, atau klaim fitur yang belum ada. Kalau isi belum diketahui, tanyakan ke pengguna atau tandai jelas sebagai placeholder.
 - Hindari kata promosi kosong ("terbaik", "seamless", "solusi lengkap").
-- Tes berstatus "Segera tersedia" sampai soal dan mesinnya siap. Daftar tes ada di `config/psikotes.php` (tes satu kategori harus berdampingan); soal pilihan ganda di tabel `questions`, pelat buta warna dibuat kode. Hasil tes tidak disimpan; jangan tulis klaim yang bertentangan dengan itu.
+- Tes berstatus "Segera tersedia" sampai soal dan mesinnya siap. Daftar tes ada di `config/psikotes.php` (tes satu kategori harus berdampingan); soal pilihan ganda di tabel `questions`, pelat buta warna dibuat kode. Hasil tes tidak disimpan di server; hanya ringkasannya yang tersimpan di browser pengunjung (halaman Riwayat). Jangan tulis klaim yang bertentangan dengan itu.
 
 ## Yang dihindari
 

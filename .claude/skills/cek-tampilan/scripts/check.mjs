@@ -12,7 +12,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
 
 const base = String(args.base ?? appUrl()).replace(/\/$/, '');
 const outDir = String(args.out ?? join(tmpdir(), 'cek-tampilan'));
-const pages = String(args.pages ?? '/,tes,tentang,disclaimer,admin/login').split(',').map(normalizePage).filter(Boolean);
+const pages = String(args.pages ?? '/,tes,riwayat,tentang,disclaimer,admin/login').split(',').map(normalizePage).filter(Boolean);
 const variants = [
     { name: 'desktop-terang', width: 1280, dark: false },
     { name: 'desktop-gelap', width: 1280, dark: true },

@@ -71,6 +71,7 @@ class ColorVisionTestController extends Controller
         $errorCount = $testPlates->where('correct', false)->count();
 
         return view('pages.color-vision.result', [
+            'attemptId' => hash('xxh128', $request->validated('token')),
             'test' => $test,
             'results' => $results,
             'testPlateCount' => $testPlates->count(),

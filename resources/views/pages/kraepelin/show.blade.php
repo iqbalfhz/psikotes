@@ -57,6 +57,10 @@
         </ul>
     </section>
 
+    <x-history-list :slug="$test['slug']" heading="Hasil sebelumnya" :limit="3" class="mt-14">
+        <a href="{{ route('history') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Lihat semua riwayat</a>
+    </x-history-list>
+
     <p class="mt-10 max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         Hasilnya berupa gambaran kecepatan, ketelitian, keajegan, dan ketahanan kerja Anda pada latihan ini, bukan skor resmi. Setiap lembaga memakai norma penilaiannya sendiri.
         <a href="{{ route('disclaimer') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Baca disclaimer</a>

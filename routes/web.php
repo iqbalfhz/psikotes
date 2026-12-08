@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'pages.home')->name('home');
 Route::view('/tes', 'pages.tests')->name('tests.index');
+Route::view('/riwayat', 'pages.history')->name('history');
 Route::view('/tentang', 'pages.about')->name('about');
 Route::view('/disclaimer', 'pages.disclaimer')->name('disclaimer');
 Route::permanentRedirect('/penafian', '/disclaimer');

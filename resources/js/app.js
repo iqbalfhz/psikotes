@@ -257,3 +257,84 @@ if (kraepelin) {
 
     intro.hidden = false;
 }
+
+// Riwayat di browser: ringkasan hasil disimpan di localStorage 'riwayat' dan tidak pernah dikirim ke server.
+const HISTORY_KEY = 'riwayat';
+const HISTORY_PER_TEST = 20;
+const historyDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// Storage bisa diubah siapa saja di perangkat itu, jadi entri yang bentuknya aneh dibuang.
+const isHistoryEntry = (entry) => typeof entry === 'object' && entry !== null
+    && ['id', 'test', 'detail', 'score', 'extra'].every((field) => typeof entry[field] === 'string')
+    && typeof entry.at === 'number' && !Number.isNaN(new Date(entry.at).getTime());
+
+function readHistory() {
+    try {
+        const entries = JSON.parse(localStorage.getItem(HISTORY_KEY));
+
+        return Array.isArray(entries) ? entries.filter(isHistoryEntry).sort((a, b) => b.at - a.at) : [];
+    } catch {
+        return [];
+    }
+}
+
+function renderHistory() {
+    const entries = readHistory();
+
+    document.querySelectorAll('[data-history-list]').forEach((list) => {
+        const template = list.parentElement.querySelector('template');
+        const shown = entries
+            .filter((entry) => entry.test === list.dataset.historyList)
+            .slice(0, Number(list.dataset.limit) || undefined);
+
+        list.replaceChildren(...shown.map((entry) => {
+            const row = template.content.firstElementChild.cloneNode(true);
+            const date = row.querySelector('[data-field=date]');
+
+            row.querySelector('[data-field=score]').textContent = entry.score;
+            row.querySelector('[data-field=summary]').textContent = [entry.detail, entry.extra].filter(Boolean).join(' · ');
+            date.dateTime = new Date(entry.at).toISOString();
+            date.textContent = historyDate.format(entry.at);
+
+            return row;
+        }));
+        list.parentElement.hidden = shown.length === 0;
+    });
+
+    document.querySelector('[data-history-empty]')?.toggleAttribute('hidden', entries.length > 0);
+    document.querySelector('[data-history-actions]')?.toggleAttribute('hidden', entries.length === 0);
+}
+
+const historyEntry = document.querySelector('[data-history-entry]');
+
+if (historyEntry) {
+    const entry = { ...JSON.parse(historyEntry.dataset.historyEntry), at: Date.now() };
+    const entries = readHistory();
+
+    // Halaman hasil yang dimuat ulang membawa token yang sama, jadi ID-nya sama dan tidak dicatat dua kali.
+    if (!entries.some((saved) => saved.id === entry.id)) {
+        let kept = 0;
+        const updated = [entry, ...entries].filter((saved) => saved.test !== entry.test || ++kept <= HISTORY_PER_TEST);
+
+        try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+        } catch {
+            // Storage penuh atau diblokir; halaman hasil tetap bisa dibaca.
+        }
+    }
+}
+
+if (document.querySelector('[data-history-list]')) {
+    renderHistory();
+
+    document.querySelector('[data-history-clear]')?.addEventListener('click', () => {
+        if (window.confirm('Hapus semua riwayat latihan di browser ini?')) {
+            try {
+                localStorage.removeItem(HISTORY_KEY);
+            } catch {
+                // Storage diblokir, jadi memang tidak ada yang tersimpan.
+            }
+            renderHistory();
+        }
+    });
+}

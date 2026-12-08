@@ -136,3 +136,24 @@ it('keeps Daftar tes marked in the navigation on the newspaper test pages', func
     $response->assertOk();
     expect($response->getContent())->toMatch('#href="[^"]*/tes"\s+aria-current="page"#');
 });
+
+it('hands the browser history a summary that stays the same for a resent page', function () {
+    [$token, $digits] = kraepelinSheet();
+    $secondColumn = kraepelinAnswers($digits[1], 10);
+    $wrongFirstDigit = (string) (((int) $secondColumn[0] + 1) % 10);
+    $answers = [kraepelinAnswers($digits[0], 10), $wrongFirstDigit.substr($secondColumn, 1)];
+
+    $first = $this->post('/tes/tes-koran/hasil', ['token' => $token, 'answers' => $answers]);
+    $resent = $this->post('/tes/tes-koran/hasil', ['token' => $token, 'answers' => $answers]);
+    $other = $this->post('/tes/tes-koran/hasil', ['token' => kraepelinSheet()[0]]);
+
+    $first->assertSee('href="'.route('history').'"', false);
+    expect(historyEntry($first))->toMatchArray([
+        'test' => 'tes-koran',
+        'detail' => '10 lajur × 20 detik',
+        'score' => 'Kecepatan 2,0 · Ketelitian 95,0%',
+        'extra' => 'Keajegan 10 · Ketahanan −4,0',
+    ])
+        ->and(historyEntry($resent)['id'])->toBe(historyEntry($first)['id'])
+        ->and(historyEntry($other)['id'])->not->toBe(historyEntry($first)['id']);
+});

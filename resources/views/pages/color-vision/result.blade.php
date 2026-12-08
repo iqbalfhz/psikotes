@@ -47,7 +47,14 @@
         </a>
     </div>
     <p class="mt-4 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
-        Hasil ini tidak disimpan. Latihan ini hanya menyaring kesulitan merah-hijau dan tidak menggantikan pemeriksaan dokter mata.
+        Latihan ini hanya menyaring kesulitan merah-hijau dan tidak menggantikan pemeriksaan dokter mata.
+        <x-history-entry
+            :attempt="$attemptId"
+            :test="$test['slug']"
+            :detail="$testPlateCount.' pelat uji'"
+            :score="$readCount.' / '.$testPlateCount.' pelat terbaca'"
+            :extra="$verdicts[$verdict]['title']"
+        />
     </p>
 
     <section aria-labelledby="judul-rincian" class="mt-16">

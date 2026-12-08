@@ -289,3 +289,25 @@ it('applies the visitor limit to every take and grade route', function () {
     expect($routes)->toHaveCount(8)
         ->each(fn ($route) => $route->gatherMiddleware()->toContain('throttle:tes'));
 });
+
+it('hands the browser history a summary that stays the same for a resent page', function () {
+    $this->freezeTime();
+    $token = startedToken('hitung-cepat', 20);
+    $answers = [0 => resultKeys('hitung-cepat', $token)[0]];
+    $this->travel(11)->minutes();
+
+    $first = post('/tes/hitung-cepat/hasil', ['token' => $token, 'answers' => $answers]);
+    $resent = post('/tes/hitung-cepat/hasil', ['token' => $token, 'answers' => $answers]);
+    $other = post('/tes/hitung-cepat/hasil', ['token' => startedToken('hitung-cepat', 20)]);
+
+    $first->assertSee('href="'.route('history').'"', false);
+    expect(historyEntry($first))->toHaveKeys(['id', 'test', 'detail', 'score', 'extra'])
+        ->toMatchArray([
+            'test' => 'hitung-cepat',
+            'detail' => '20 soal, 10 menit',
+            'score' => '1 / 20 benar',
+            'extra' => '11 menit 0 detik · lewat batas waktu',
+        ])
+        ->and(historyEntry($resent)['id'])->toBe(historyEntry($first)['id'])
+        ->and(historyEntry($other)['id'])->not->toBe(historyEntry($first)['id']);
+});

@@ -62,6 +62,7 @@ class KraepelinTestController extends Controller
         $columns = Sheet::columns($session['seed'], $mode['columns'], $test['digits_per_column']);
 
         return view('pages.kraepelin.result', [
+            'attemptId' => hash('xxh128', $request->validated('token')),
             'test' => $test,
             'modeName' => $session['mode'],
             'mode' => $mode,

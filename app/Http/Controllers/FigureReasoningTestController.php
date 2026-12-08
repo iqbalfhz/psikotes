@@ -73,6 +73,7 @@ class FigureReasoningTestController extends Controller
         $elapsedSeconds = max(0, now()->getTimestamp() - $session['started_at']);
 
         return view('pages.figure-reasoning.result', [
+            'attemptId' => hash('xxh128', $request->validated('token')),
             'test' => $test,
             'count' => $session['count'],
             'minutes' => $minutes,

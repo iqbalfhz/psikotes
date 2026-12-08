@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Testing\TestResponse;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -71,4 +72,17 @@ function panelUserWith(array $permissions = [], string $role = 'panel_user'): Us
     $user->assignRole($role);
 
     return $user;
+}
+
+/**
+ * The summary a result page hands to the browser history (resources/js/app.js stores it).
+ *
+ * @return array<string, string>
+ */
+function historyEntry(TestResponse $response): array
+{
+    preg_match('/data-history-entry="([^"]+)"/', $response->getContent(), $matches);
+    expect($matches)->toHaveKey(1);
+
+    return json_decode(html_entity_decode($matches[1], ENT_QUOTES), true);
 }

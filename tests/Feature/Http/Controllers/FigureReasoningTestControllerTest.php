@@ -150,3 +150,22 @@ it('keeps Daftar tes marked in the navigation on the figure reasoning pages', fu
     $response->assertOk();
     expect($response->getContent())->toMatch('#href="[^"]*/tes"\s+aria-current="page"#');
 });
+
+it('hands the browser history a summary that stays the same for a resent page', function () {
+    $this->freezeTime();
+    $token = figureReasoningToken();
+    $keys = figureReasoningKeys($token);
+
+    $first = post('/tes/penalaran-gambar/hasil', ['token' => $token, 'answers' => [0 => $keys[0]]]);
+    $other = post('/tes/penalaran-gambar/hasil', ['token' => figureReasoningToken()]);
+
+    $first->assertSee('href="'.route('history').'"', false);
+    expect(historyEntry($first))->toMatchArray([
+        'test' => 'penalaran-gambar',
+        'detail' => '10 soal, 10 menit',
+        'score' => '1 / 10 benar',
+        'extra' => '0 menit 0 detik',
+    ])
+        ->and(historyEntry(post('/tes/penalaran-gambar/hasil', ['token' => $token]))['id'])->toBe(historyEntry($first)['id'])
+        ->and(historyEntry($other)['id'])->not->toBe(historyEntry($first)['id']);
+});

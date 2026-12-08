@@ -10,6 +10,7 @@ it('renders each public page with its own title', function (string $uri, string 
 })->with([
     'beranda' => ['/', 'Latihan Psikotes'],
     'daftar tes' => ['/tes', 'Daftar tes · Latihan Psikotes'],
+    'riwayat' => ['/riwayat', 'Riwayat · Latihan Psikotes'],
     'tentang' => ['/tentang', 'Tentang · Latihan Psikotes'],
     'disclaimer' => ['/disclaimer', 'Disclaimer · Latihan Psikotes'],
 ]);
@@ -122,3 +123,37 @@ it('keeps take pages out of search results', function (string $uri) {
     'tes koran' => '/tes/tes-koran/kerjakan?mode=singkat',
     'buta warna' => '/tes/buta-warna/kerjakan',
 ]);
+
+it('gives every test a browser history list in config order on the history page', function () {
+    $response = $this->get('/riwayat');
+
+    $response->assertOk();
+    $response->assertSee('<meta name="robots" content="noindex">', false);
+    $response->assertSee('data-history-clear', false);
+    $response->assertSeeInOrder(
+        collect(config('psikotes.tests'))->map(fn (array $test): string => 'data-history-list="'.$test['slug'].'"')->all(),
+        false,
+    );
+    expect($response->getContent())->toMatch('#href="[^"]*/riwayat"\s+aria-current="page"#');
+});
+
+it('shows the latest three browser results on each test intro page', function (string $uri, string $slug) {
+    $response = $this->get($uri);
+
+    $response->assertOk();
+    $response->assertSee('data-history-list="'.$slug.'" data-limit="3"', false);
+    $response->assertSee('Lihat semua riwayat');
+})->with([
+    'pilihan ganda' => ['/tes/deret-angka', 'deret-angka'],
+    'penalaran gambar' => ['/tes/penalaran-gambar', 'penalaran-gambar'],
+    'tes koran' => ['/tes/tes-koran', 'tes-koran'],
+    'buta warna' => ['/tes/buta-warna', 'buta-warna'],
+]);
+
+it('links the disclaimer from the footer rather than the main menu', function () {
+    $response = $this->get('/tentang');
+
+    $response->assertOk();
+    $response->assertSeeInOrder(['Beranda', 'Daftar tes', 'Riwayat', 'Tentang', 'Baca disclaimer']);
+    expect(substr_count($response->getContent(), 'href="'.route('disclaimer').'"'))->toBe(1);
+});
