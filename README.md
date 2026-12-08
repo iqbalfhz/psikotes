@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Latihan Psikotes
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Situs latihan psikotes kerja dan tes buta warna. Gratis, tanpa login, dan hasil tes tidak disimpan di server.
 
-## About Laravel
+Latihan di sini bukan tes psikologi resmi. Batasannya dijelaskan di halaman Disclaimer situs.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tes yang tersedia
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Tes | Asal soal |
+| --- | --- |
+| Deret angka | Dibuat kode dari seed acak |
+| Penalaran verbal | Bank soal di database, dikelola lewat panel admin |
+| Penalaran gambar | Soal deret dan analogi gambar (SVG) dibuat kode |
+| Hitung cepat | Dibuat kode dari seed acak |
+| Tes koran (Kraepelin/Pauli) | Lajur angka dibuat kode, hasil ditampilkan per lajur |
+| Tes buta warna | Pelat titik berwarna dibuat kode |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Daftar tes diatur di `config/psikotes.php`. Saat tes dimulai, halaman soal membawa token terenkripsi. Penilaian membaca token itu tanpa menulis apa pun ke database, jadi jawaban dan skor pengunjung tidak tersimpan.
 
-## Learning Laravel
+Panel admin di `/admin` dipakai untuk mengelola bank soal dan akun admin.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Teknologi
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+PHP 8.6, Laravel 13, Filament 5 dengan Filament Shield, Tailwind CSS 4, Vite, Pest, dan MySQL.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Menjalankan di komputer sendiri
 
-## Agentic Development
+Yang dibutuhkan: PHP 8.6, Composer, Node.js LTS, dan MySQL. Laravel Herd sudah menyediakan PHP dan situs lokal.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+git clone https://github.com/iqbalfhz/psikotes.git
+cd psikotes
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database `psikotes` di MySQL, isi `DB_USERNAME` dan `DB_PASSWORD` di `.env`, lalu jalankan:
 
-## Contributing
+```sh
+php artisan migrate
+php artisan db:seed --class=QuestionSeeder
+npm install
+npm run dev
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Dengan Herd, situs terbuka di `http://psikotes.test`. Tanpa Herd, jalankan `php artisan serve` dan sesuaikan `APP_URL` di `.env`.
 
-## Code of Conduct
+Untuk masuk ke panel admin, buat akun lalu jadikan super admin:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sh
+php artisan make:filament-user
+php artisan shield:generate --all --panel=admin --option=permissions --no-interaction
+php artisan shield:super-admin --panel=admin
+```
 
-## Security Vulnerabilities
+## Tes dan format kode
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+php artisan test
+php vendor/bin/pint
+```
 
-## License
+GitHub Actions menjalankan tes, Pint, dan uji image Docker setiap ada push ke `main`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Deploy
+
+Situs dipasang di Coolify dengan FrankenPHP dan diakses lewat Cloudflare Tunnel. Langkah lengkapnya ada di [docs/deploy.md](docs/deploy.md).
