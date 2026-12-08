@@ -2,7 +2,7 @@
 
 Panduan ini memasang Latihan Psikotes di server Coolify. Aplikasi berjalan di FrankenPHP, dan pengunjung masuk lewat Cloudflare. Ikuti dari atas ke bawah.
 
-Jalur request: pengunjung → Cloudflare → Traefik (proxy bawaan Coolify) → container aplikasi (FrankenPHP, port 8080) → MySQL.
+Jalur request: pengunjung → Cloudflare → Cloudflare Tunnel (`cloudflared` di server) → `127.0.0.1:8093` → container aplikasi (FrankenPHP, port 8080) → MySQL. Traefik milik Coolify tidak dipakai.
 
 Image dibuat dari `Dockerfile` di root repo. Isinya:
 - PHP dengan `php.ini-production`;
@@ -13,7 +13,7 @@ Saat container mulai, `docker/start.sh` menyimpan cache konfigurasi, route, view
 
 ## Yang perlu disiapkan
 
-- Server dengan Coolify, Docker Engine 28.0.1 atau lebih baru (lihat bagian IPv6).
+- Server dengan Coolify dan Cloudflare Tunnel (`cloudflared`) yang sudah berjalan di server itu.
 - Domain yang DNS-nya dikelola Cloudflare. Di panduan ini ditulis `<domain>`.
 - Repo GitHub yang sudah terhubung ke Coolify lewat GitHub App.
 - `APP_KEY` baru. Buat di komputer lokal dengan `php artisan key:generate --show`, lalu simpan di pengelola kata sandi.
@@ -33,9 +33,12 @@ New Resource → Private Repository (with GitHub App) → repo `psikotes`, branc
 | --- | --- |
 | Build Pack | Dockerfile |
 | Ports Exposes | `8080` |
-| Domains | `https://<domain>` |
+| Ports Mappings | `127.0.0.1:8093:8080` |
+| Domains | kosongkan (domain diurus Cloudflare Tunnel) |
 | Health check | aktif, path `/up`, port `8080` (image sudah berisi `curl`) |
 | Post-deployment command | lihat di bawah |
+
+`127.0.0.1` di Ports Mappings wajib. Tanpa itu, Docker membuka port 8093 di semua alamat server, sehingga situs bisa dibuka lewat `http://IP-server:8093` tanpa melewati Cloudflare. `ufw` juga tidak menghalanginya, karena port yang dibuka Docker tidak melewati aturan `ufw`. Untuk mengecek, jalankan `curl -m 5 http://IP-server:8093/up` dari komputer lain: perintah itu harus gagal.
 
 Post-deployment command:
 
@@ -103,39 +106,16 @@ Klik Deploy, lalu tunggu sampai status Running dan health check hijau. Setelah i
 
    Admin berikutnya dibuat dari menu Pengguna di panel `/admin`.
 
-## 5. Cloudflare
+## 5. Cloudflare Tunnel
 
-1. **DNS.** Buat record `A` ke IP server, ditambah `AAAA` kalau server punya IPv6. Status: Proxied (awan oranye).
-2. **SSL/TLS → Overview.** Pilih Full (strict).
-3. **SSL/TLS → Origin Server → Create Certificate.**
-   - Hostname `<domain>` dan `*.<domain>`, masa berlaku 15 tahun.
-   - Simpan sertifikat ke `/data/coolify/proxy/certs/origin.pem` dan private key ke `/data/coolify/proxy/certs/origin.key` di server. Salin lewat SSH, lalu jalankan `chmod 600` pada key.
-   - Di Coolify, buka Servers → server Anda → Proxy → Dynamic Configurations. Tambahkan file `cloudflare-origin.yaml`:
+`cloudflared` di server meneruskan request ke port lokal aplikasi. Karena itu, tidak ada record `A`, Origin Certificate, maupun port 80/443 yang perlu dibuka untuk situs ini.
 
-     ```yaml
-     tls:
-       certificates:
-         - certFile: /traefik/certs/origin.pem
-           keyFile: /traefik/certs/origin.key
-     ```
-
-     Folder `/data/coolify/proxy` terpasang sebagai `/traefik` di container Traefik. Karena sertifikat ini mencakup domain aplikasi, Traefik memakainya dan tidak meminta sertifikat Let's Encrypt. Rinciannya ada di [dokumentasi Coolify](https://coolify.io/docs/knowledge-base/cloudflare/origin-cert).
-4. **SSL/TLS → Edge Certificates.** Aktifkan Always Use HTTPS. HSTS tidak perlu diaktifkan di Cloudflare, karena aplikasi sudah mengirimnya sendiri (1 tahun, tanpa subdomain).
-5. **Firewall (disarankan).** Buka port 80 dan 443 hanya untuk [rentang IP Cloudflare](https://www.cloudflare.com/ips/). Pakai firewall dari penyedia server, bukan `ufw`, karena port yang dibuka Docker tidak melewati aturan `ufw`.
+1. **Zero Trust → Networks → Tunnels → tunnel Anda → Public Hostname.** Isi hostname `<domain>`, type `HTTP`, URL `127.0.0.1:8093`. Pakai `127.0.0.1`, bukan `localhost`: port aplikasi hanya terbuka di IPv4, sedangkan `localhost` bisa diarahkan ke `::1` lebih dulu.
+2. **SSL/TLS → Edge Certificates.** Aktifkan Always Use HTTPS. HSTS tidak perlu diaktifkan di Cloudflare, karena aplikasi sudah mengirimnya sendiri (1 tahun, tanpa subdomain).
 
 ## 6. IP pengunjung asli
 
-Laravel hanya memercayai header `X-Forwarded-*` dari jaringan privat dan rentang IP Cloudflare (daftarnya di `bootstrap/app.php`). Traefik juga harus memercayai Cloudflare. Tanpa itu, Traefik mengganti `X-Forwarded-For` dengan alamat Cloudflare. Akibatnya, semua pengunjung tampak berasal dari Cloudflare, dan batas 60 request per menit per IP di halaman tes berlaku untuk banyak orang sekaligus.
-
-1. Buka Servers → server Anda → Proxy → Configuration.
-2. Di daftar `command`, cari `--entrypoints.http.address=:80` dan `--entrypoints.https.address=:443`. Tambahkan dua baris di bawahnya. Kalau nama entrypoint di konfigurasi Anda bukan `http`/`https`, sesuaikan.
-
-   ```yaml
-   - '--entrypoints.http.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32'
-   - '--entrypoints.https.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32'
-   ```
-
-3. Simpan, lalu Restart Proxy.
+Cloudflare menulis IP pengunjung ke header `X-Forwarded-For` dan skema `https` ke `X-Forwarded-Proto`. Laravel hanya membaca kedua header itu dari jaringan lokal dan privat, tempat `cloudflared` masuk lewat gateway Docker (daftarnya di `bootstrap/app.php`). Header `X-Forwarded-Host` dan `X-Forwarded-Port` selalu diabaikan, karena Cloudflare meneruskannya apa adanya dari pengunjung.
 
 **Cek hasilnya:**
 1. Dari ponsel, buka `https://<domain>/cdn-cgi/trace` dan catat baris `ip=`.
@@ -146,24 +126,10 @@ Laravel hanya memercayai header `X-Forwarded-*` dari jaringan privat dan rentang
    php artisan tinker --execute 'echo DB::table("sessions")->orderByDesc("last_activity")->value("ip_address");'
    ```
 
-Hasilnya harus sama dengan `ip=` tadi:
-- **Alamat Cloudflare** yang muncul: periksa lagi langkah Traefik.
-- **Alamat gateway Docker** (misalnya `10.0.1.1` atau `172.18.0.1`): lihat bagian berikut.
+Hasilnya harus sama dengan `ip=` tadi. Kalau yang muncul alamat privat (`10.x`, `172.16.x` sampai `172.31.x`, atau `192.168.x`), header dari Cloudflare tidak sampai ke aplikasi. Pastikan tunnel mengarah langsung ke `127.0.0.1:8093`, bukan lewat proxy lain.
 
-Kalau Cloudflare mengubah daftar IP-nya, perbarui `bootstrap/app.php` dan konfigurasi Traefik bersamaan.
+## 7. Update dan perawatan
 
-## 7. IPv6
-
-Coolify versi lama membuat jaringan Docker `coolify` tanpa IPv6. Akibatnya, pengunjung IPv6 tampak memakai alamat gateway Docker. Cek di server:
-
-```sh
-docker network inspect coolify --format 'IPv6: {{.EnableIPv6}}'
-```
-
-Kalau hasilnya `false`, ikuti [langkah dari Coolify](https://coolify.io/docs/troubleshoot/applications/wrong-client-ip) untuk membuat ulang jaringan dengan IPv6 (butuh Docker Engine 28.0.1 atau lebih baru). Setelah itu, restart proxy dan deploy ulang aplikasi.
-
-## 8. Update dan perawatan
-
-- **Update.** Push ke `main` setelah workflow `tests`, `lint`, dan `docker` hijau, lalu Deploy di Coolify (atau biarkan auto deploy kalau diaktifkan). Image dibangun ulang, dan post-deployment command menjalankan migration baru.
+- **Update.** Push ke `main` setelah workflow `tests`, `lint`, dan `docker` hijau, lalu Deploy di Coolify (atau biarkan auto deploy kalau diaktifkan). Image dibangun ulang, dan post-deployment command menjalankan migration baru. Karena aplikasi memakai Ports Mappings, Coolify tidak bisa melakukan rolling update, jadi situs mati sebentar selama container diganti.
 - **Mode perawatan.** Di Terminal, jalankan `php artisan down`. Pengunjung melihat halaman 503 berbahasa Indonesia sampai Anda menjalankan `php artisan up`. Status ini tersimpan di dalam container, jadi deploy berikutnya otomatis mengakhirinya.
 - **Log.** Error aplikasi tampil di tab Logs, karena `LOG_CHANNEL=stderr`.
