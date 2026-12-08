@@ -121,7 +121,7 @@ it('keeps take pages out of search results', function (string $uri) {
     'pilihan ganda' => '/tes/deret-angka/kerjakan?jumlah=10',
     'penalaran gambar' => '/tes/penalaran-gambar/kerjakan?jumlah=10',
     'tes koran' => '/tes/tes-koran/kerjakan?mode=singkat',
-    'buta warna' => '/tes/buta-warna/kerjakan',
+    'buta warna' => '/tes/buta-warna/kerjakan?mode=singkat',
 ]);
 
 it('gives every test a browser history list in config order on the history page', function () {

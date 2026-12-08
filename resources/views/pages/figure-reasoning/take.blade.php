@@ -2,6 +2,7 @@
     $instructions = [
         'deret' => 'Gambar mana yang melanjutkan deret?',
         'analogi' => 'Gambar mana yang melengkapi pasangan kedua?',
+        'beda' => 'Gambar mana yang berbeda dari yang lain? Gambar yang hanya diputar dianggap sama.',
     ];
 @endphp
 
@@ -30,7 +31,9 @@
                             <span class="font-medium">{{ $instructions[$question['type']] }}</span>
                         </legend>
 
-                        <x-figure-prompt :question="$question" :id="'soal'.$loop->iteration" class="mt-5" />
+                        @unless ($question['type'] === 'beda')
+                            <x-figure-prompt :question="$question" :id="'soal'.$loop->iteration" class="mt-5" />
+                        @endunless
 
                         <div class="mt-6 grid max-w-xl grid-cols-3 gap-2 sm:grid-cols-5">
                             @foreach ($question['options'] as $key => $figure)

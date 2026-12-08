@@ -59,7 +59,7 @@ class TestOverview extends TableWidget
 
                 $choices = match ($test['format']) {
                     'koran' => implode(', ', array_column($test['modes'], 'columns')).' lajur',
-                    'pelat-warna' => $test['test_plate_count'].' pelat',
+                    'pelat-warna' => implode(', ', array_column($test['modes'], 'plates')).' pelat',
                     default => $lengths === [] ? '–' : implode(', ', array_keys($lengths)).' soal',
                 };
 

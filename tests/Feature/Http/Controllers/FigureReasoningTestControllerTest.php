@@ -94,7 +94,24 @@ it('counts correct, wrong and unanswered questions and explains each one', funct
         ->toMatch('#Benar</dt>\s*<dd[^>]*>1</dd>#')
         ->toMatch('#Salah</dt>\s*<dd[^>]*>1</dd>#')
         ->toMatch('#Tidak dijawab</dt>\s*<dd[^>]*>8</dd>#')
-        ->and(substr_count($response->getContent(), 'Perubahan yang sama diterapkan ke gambar ketiga.'))->toBe(5);
+        ->and(substr_count($response->getContent(), 'Perubahan yang sama diterapkan ke gambar ketiga.'))->toBe(3);
+});
+
+it('asks for the odd figure out without a blank to fill', function () {
+    $response = $this->get('/tes/penalaran-gambar/kerjakan?jumlah=10');
+
+    $response->assertOk();
+    expect(substr_count($response->getContent(), 'Gambar mana yang berbeda dari yang lain? Gambar yang hanya diputar dianggap sama.'))->toBe(3)
+        ->and(substr_count($response->getContent(), '>?</span>'))->toBe(7);
+});
+
+it('shows the five figures again when discussing an odd-one-out question', function () {
+    $response = $this->post('/tes/penalaran-gambar/hasil', ['token' => figureReasoningToken()]);
+
+    $response->assertOk();
+    // Four series with four figures, three analogies with three, three odd-one-out with five, and the key of all ten.
+    expect(substr_count($response->getContent(), 'Gambar yang berbeda</p>'))->toBe(3)
+        ->and(substr_count($response->getContent(), 'viewBox="0 0 100 100"'))->toBe(4 * 4 + 3 * 3 + 3 * 5 + 10);
 });
 
 it('marks a submission that arrives after the time limit', function () {

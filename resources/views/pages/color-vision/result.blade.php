@@ -22,7 +22,7 @@
 
 <x-layout :indexable="false" :title="'Hasil '.$test['name']" :description="$test['description']">
     <header class="max-w-2xl">
-        <p class="text-xs font-semibold tracking-[0.14em] text-gray-500 uppercase dark:text-gray-400">Hasil latihan</p>
+        <p class="text-xs font-semibold tracking-[0.14em] text-gray-500 uppercase dark:text-gray-400">Hasil latihan · {{ ucfirst($modeName) }}, {{ $testPlateCount }} pelat uji</p>
         <h1 class="mt-3 text-4xl font-medium sm:text-5xl">{{ $test['name'] }}</h1>
     </header>
 
@@ -39,7 +39,7 @@
     </section>
 
     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a href="{{ route('color-vision.take') }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+        <a href="{{ route('color-vision.take', ['mode' => $modeName]) }}" class="rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
             Ulangi dengan pelat baru
         </a>
         <a href="{{ route('tests.index') }}" class="text-sm font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-gray-200 dark:decoration-gray-600">

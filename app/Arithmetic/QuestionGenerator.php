@@ -11,7 +11,7 @@ use Random\Randomizer;
  */
 final class QuestionGenerator
 {
-    public const KINDS = ['tambah', 'kurang', 'kali', 'bagi', 'persen', 'pecahan', 'desimal', 'kuadrat', 'kurung'];
+    public const KINDS = ['tambah', 'kurang', 'kali', 'bagi', 'persen', 'pecahan', 'desimal', 'kuadrat', 'kurung', 'campuran', 'akar', 'pangkat-tiga', 'kurung-ganda'];
 
     private const MAX = 9999;
 
@@ -62,6 +62,10 @@ final class QuestionGenerator
             'desimal' => self::decimal($random),
             'kuadrat' => self::squares($random),
             'kurung' => self::brackets($random),
+            'campuran' => self::mixedOperations($random),
+            'akar' => self::squareRoot($random),
+            'pangkat-tiga' => self::cubes($random),
+            'kurung-ganda' => self::doubleBrackets($random),
         };
 
         [$options, $key] = NumericOptions::around($random, $answer, $mistakes, self::MAX);
@@ -278,6 +282,116 @@ final class QuestionGenerator
         $answer = $difference * $factor;
 
         return ["({$first} − {$second}) × {$factor}", $answer, "Kerjakan yang di dalam kurung dulu: {$first} − {$second} = {$difference}, lalu {$difference} × {$factor} = {$answer}.", [$first - $second * $factor, $answer + $factor, $answer - $factor]];
+    }
+
+    /**
+     * No brackets, so the multiplication goes first; working left to right is the planted mistake.
+     *
+     * @return array{0: string, 1: int, 2: string, 3: list<int>}
+     */
+    private static function mixedOperations(Randomizer $random): array
+    {
+        $second = $random->getInt(3, 12);
+        $third = $random->getInt(3, 9);
+        $product = $second * $third;
+
+        if ($random->getInt(0, 1) === 0) {
+            $first = $random->getInt(10, 60);
+            $answer = $first + $product;
+            [$operator, $leftToRight] = ['+', ($first + $second) * $third];
+        } else {
+            $first = $product + $random->getInt(5, 60);
+            $answer = $first - $product;
+            [$operator, $leftToRight] = ['−', ($first - $second) * $third];
+        }
+
+        return [
+            "{$first} {$operator} {$second} × {$third}",
+            $answer,
+            "Perkalian dikerjakan sebelum penjumlahan dan pengurangan: {$second} × {$third} = {$product}, lalu {$first} {$operator} {$product} = {$answer}.",
+            [$leftToRight, $answer + $third, $answer - $third],
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: int, 2: string, 3: list<int>}
+     */
+    private static function squareRoot(Randomizer $random): array
+    {
+        $root = $random->getInt(6, 20);
+        $square = $root ** 2;
+
+        if ($random->getInt(0, 1) === 0) {
+            $other = $random->getInt(5, 60);
+            $answer = $root + $other;
+
+            return ["√{$square} + {$other}", $answer, "{$root} × {$root} = {$square}, jadi √{$square} = {$root}, lalu {$root} + {$other} = {$answer}.", [$answer + 1, $answer - 1, intdiv($square, 2) + $other]];
+        }
+
+        $other = $random->getInt(2, 9);
+        $answer = $root * $other;
+
+        return ["√{$square} × {$other}", $answer, "{$root} × {$root} = {$square}, jadi √{$square} = {$root}, lalu {$root} × {$other} = {$answer}.", [($root + 1) * $other, ($root - 1) * $other, $answer + $root]];
+    }
+
+    /**
+     * @return array{0: string, 1: int, 2: string, 3: list<int>}
+     */
+    private static function cubes(Randomizer $random): array
+    {
+        do {
+            $first = $random->getInt(3, 9);
+            $second = $random->getInt(2, 9);
+            $isDifference = $random->getInt(0, 1) === 0;
+        } while ($isDifference && $first ** 3 <= $second ** 2);
+
+        $cube = $first ** 3;
+        $square = $second ** 2;
+        $answer = $isDifference ? $cube - $square : $cube + $square;
+        $operator = $isDifference ? '−' : '+';
+
+        return [
+            "{$first}³ {$operator} {$second}²",
+            $answer,
+            "{$first}³ = {$first} × {$first} × {$first} = {$cube} dan {$second}² = {$square}, jadi {$cube} {$operator} {$square} = {$answer}.",
+            [$isDifference ? $cube - 2 * $second : $cube + 2 * $second, $isDifference ? $first ** 2 - $square : $first ** 2 + $square, $answer + 10, $answer - 10],
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: int, 2: string, 3: list<int>}
+     */
+    private static function doubleBrackets(Randomizer $random): array
+    {
+        $difference = $random->getInt(3, 9);
+        $subtrahend = $random->getInt(2, 9);
+        $minuend = $subtrahend + $difference;
+
+        if ($random->getInt(0, 1) === 0) {
+            $quotient = $random->getInt(4, 15);
+            $sum = $difference * $quotient;
+            $first = $random->getInt(intdiv($sum, 4) + 1, intdiv($sum * 3, 4));
+            $second = $sum - $first;
+
+            return [
+                "({$first} + {$second}) : ({$minuend} − {$subtrahend})",
+                $quotient,
+                "Kerjakan kedua kurung dulu: {$first} + {$second} = {$sum} dan {$minuend} − {$subtrahend} = {$difference}, lalu {$sum} : {$difference} = {$quotient}.",
+                [$quotient + 1, $quotient - 1, $quotient + $difference],
+            ];
+        }
+
+        $sum = $random->getInt(12, 30);
+        $first = $random->getInt(5, $sum - 5);
+        $second = $sum - $first;
+        $answer = $sum * $difference;
+
+        return [
+            "({$first} + {$second}) × ({$minuend} − {$subtrahend})",
+            $answer,
+            "Kerjakan kedua kurung dulu: {$first} + {$second} = {$sum} dan {$minuend} − {$subtrahend} = {$difference}, lalu {$sum} × {$difference} = {$answer}.",
+            [$sum * $minuend - $subtrahend, $answer + $sum, $answer - $sum],
+        ];
     }
 
     private static function number(int $value): string

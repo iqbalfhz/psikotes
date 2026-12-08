@@ -18,7 +18,7 @@ it('summarises every test as visitors see it', function () {
         'Penalaran gambar', 'Dibuat kode', 'Terbuka', '–', '10, 20, 30 soal',
         'Hitung cepat', 'Dibuat kode', 'Terbuka', '–', '10, 20, 30 soal',
         'Tes koran (Kraepelin/Pauli)', 'Dibuat kode', 'Terbuka', '–', '10, 20 lajur',
-        'Tes buta warna', 'Dibuat kode', 'Terbuka', '–', '10 pelat',
+        'Tes buta warna', 'Dibuat kode', 'Terbuka', '–', '10, 20 pelat',
     ]);
 });
 

@@ -6,6 +6,7 @@ use App\ColorVision\PlateGenerator;
 use App\Http\Requests\GradeColorVisionRequest;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
 use Random\Randomizer;
@@ -14,11 +15,8 @@ class ColorVisionTestController extends Controller
 {
     private const SLUG = 'buta-warna';
 
-    /** Wrong test plates up to this count suggest repeating the test rather than seeing a doctor. */
-    private const RETRY_ERROR_LIMIT = 2;
-
     /**
-     * Show the introduction and screen preparation steps.
+     * Show the introduction, screen preparation steps and both test lengths.
      */
     public function show(): View
     {
@@ -26,15 +24,19 @@ class ColorVisionTestController extends Controller
     }
 
     /**
-     * Start a session: the demonstration plate first, then shuffled protan and deutan plates.
+     * Start a session of the chosen length: the demonstration plate first, then shuffled protan and deutan plates.
      */
-    public function take(): View
+    public function take(Request $request): View
     {
         $test = $this->test();
-        $plates = $this->newPlates($test);
+        $modeName = $request->query('mode');
+
+        abort_unless(is_string($modeName) && isset($test['modes'][$modeName]), 404);
+
+        $plates = $this->newPlates($test, $test['modes'][$modeName]['plates']);
 
         // The numbers only travel inside the encrypted token; the SVGs contain dots, not text.
-        $token = Crypt::encryptString(json_encode(['test' => self::SLUG, 'plates' => $plates]));
+        $token = Crypt::encryptString(json_encode(['test' => self::SLUG, 'mode' => $modeName, 'plates' => $plates]));
 
         return view('pages.color-vision.take', [
             'test' => $test,
@@ -49,15 +51,15 @@ class ColorVisionTestController extends Controller
     public function grade(GradeColorVisionRequest $request): View|RedirectResponse
     {
         $test = $this->test();
-        $plates = $this->decodeToken($request->validated('token'));
+        $session = $this->decodeToken($request->validated('token'), $test);
 
-        if ($plates === null) {
+        if ($session === null) {
             return to_route('color-vision.show')
                 ->with('status', 'Sesi tes tidak valid atau sudah kedaluwarsa. Silakan mulai lagi.');
         }
 
         $answers = $request->validated('answers', []);
-        $results = collect($plates)->map(function (array $plate, int $index) use ($answers): array {
+        $results = collect($session['plates'])->map(function (array $plate, int $index) use ($answers): array {
             $answer = filled($answers[$index] ?? null) ? (string) (int) $answers[$index] : null;
 
             return $plate + [
@@ -73,13 +75,14 @@ class ColorVisionTestController extends Controller
         return view('pages.color-vision.result', [
             'attemptId' => hash('xxh128', $request->validated('token')),
             'test' => $test,
+            'modeName' => $session['mode'],
             'results' => $results,
             'testPlateCount' => $testPlates->count(),
             'errorCount' => $errorCount,
             'verdict' => match (true) {
                 ! $results->first()['correct'] => 'tidak-dinilai',
                 $errorCount === 0 => 'tidak-ada-tanda',
-                $errorCount <= self::RETRY_ERROR_LIMIT => 'ulangi',
+                $errorCount <= $test['modes'][$session['mode']]['retry_errors'] => 'ulangi',
                 default => 'periksakan',
             },
         ]);
@@ -88,7 +91,7 @@ class ColorVisionTestController extends Controller
     /**
      * The colour vision test from config/psikotes.php, or 404 while it is not available.
      *
-     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, demo_number: string, test_plate_count: int, numbers: list<string>}
+     * @return array{slug: string, name: string, category: string, description: string, format: string, status: string, demo_number: string, modes: array<string, array{plates: int, retry_errors: int}>, numbers: list<string>}
      */
     private function test(): array
     {
@@ -100,13 +103,12 @@ class ColorVisionTestController extends Controller
     }
 
     /**
-     * @param  array{demo_number: string, test_plate_count: int, numbers: list<string>}  $test
+     * @param  array{demo_number: string, numbers: list<string>}  $test
      * @return list<array{type: string, number: string, seed: int}>
      */
-    private function newPlates(array $test): array
+    private function newPlates(array $test, int $count): array
     {
         $random = new Randomizer;
-        $count = $test['test_plate_count'];
         $types = $random->shuffleArray([
             ...array_fill(0, (int) ceil($count / 2), 'protan'),
             ...array_fill(0, intdiv($count, 2), 'deutan'),
@@ -126,9 +128,10 @@ class ColorVisionTestController extends Controller
     }
 
     /**
-     * @return list<array{type: string, number: string, seed: int}>|null
+     * @param  array{modes: array<string, array{plates: int, retry_errors: int}>}  $test
+     * @return array{test: string, mode: string, plates: list<array{type: string, number: string, seed: int}>}|null
      */
-    private function decodeToken(string $token): ?array
+    private function decodeToken(string $token, array $test): ?array
     {
         try {
             $session = json_decode(Crypt::decryptString($token), true);
@@ -136,6 +139,10 @@ class ColorVisionTestController extends Controller
             return null;
         }
 
-        return is_array($session) && ($session['test'] ?? null) === self::SLUG ? $session['plates'] : null;
+        $isValid = is_array($session)
+            && ($session['test'] ?? null) === self::SLUG
+            && isset($test['modes'][$session['mode'] ?? '']);
+
+        return $isValid ? $session : null;
     }
 }

@@ -131,5 +131,6 @@ Hasilnya harus sama dengan `ip=` tadi. Kalau yang muncul alamat privat (`10.x`, 
 ## 7. Update dan perawatan
 
 - **Update.** Push ke `main` setelah workflow `tests`, `lint`, dan `docker` hijau, lalu Deploy di Coolify (atau biarkan auto deploy kalau diaktifkan). Image dibangun ulang, dan post-deployment command menjalankan migration baru. Karena aplikasi memakai Ports Mappings, Coolify tidak bisa melakukan rolling update, jadi situs mati sebentar selama container diganti.
+- **Soal bank baru.** Kalau update menambah soal di `QuestionSeeder`, jalankan `php artisan db:seed --class=QuestionSeeder --force` sekali di Terminal setelah deploy. Seeder hanya menambah soal yang belum ada, jadi soal yang sudah Anda ubah atau nonaktifkan di admin tidak ditimpa.
 - **Mode perawatan.** Di Terminal, jalankan `php artisan down`. Pengunjung melihat halaman 503 berbahasa Indonesia sampai Anda menjalankan `php artisan up`. Status ini tersimpan di dalam container, jadi deploy berikutnya otomatis mengakhirinya.
 - **Log.** Error aplikasi tampil di tab Logs, karena `LOG_CHANNEL=stderr`.

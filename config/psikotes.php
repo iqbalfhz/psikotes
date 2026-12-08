@@ -34,7 +34,7 @@ return [
             'slug' => 'penalaran-verbal',
             'name' => 'Penalaran verbal',
             'category' => 'Psikotes kerja',
-            'description' => 'Sinonim, antonim, dan analogi kata dalam bahasa Indonesia.',
+            'description' => 'Sinonim, antonim, analogi, kelompok kata, dan penarikan kesimpulan dalam bahasa Indonesia.',
             'format' => 'pilihan-ganda',
             'status' => 'tersedia',
             'lengths' => [10 => 8, 20 => 16, 30 => 24],
@@ -43,7 +43,7 @@ return [
             'slug' => 'penalaran-gambar',
             'name' => 'Penalaran gambar',
             'category' => 'Psikotes kerja',
-            'description' => 'Lengkapi pola dan urutan bentuk yang hilang.',
+            'description' => 'Lanjutkan deret gambar, lengkapi analogi, dan temukan gambar yang berbeda.',
             'format' => 'gambar',
             'status' => 'tersedia',
             'lengths' => [10 => 10, 20 => 20, 30 => 30],
@@ -79,9 +79,17 @@ return [
             'format' => 'pelat-warna',
             'status' => 'tersedia',
             'demo_number' => '12',
-            'test_plate_count' => 10,
+            // Pelat uji per mode, dan jumlah pelat salah paling banyak yang masih disarankan mengulang tes.
+            'modes' => [
+                'singkat' => ['plates' => 10, 'retry_errors' => 2],
+                'lengkap' => ['plates' => 20, 'retry_errors' => 4],
+            ],
             // Tanpa digit 0, 1, 3, 7, 8 yang mudah tertukar satu sama lain dalam bentuk titik.
-            'numbers' => ['2', '5', '6', '9', '24', '25', '26', '29', '42', '45', '46', '49', '52', '54', '56', '59', '62', '64', '65', '69', '92', '94', '95', '96'],
+            'numbers' => [
+                '2', '4', '5', '6', '9',
+                '22', '24', '25', '26', '29', '42', '44', '45', '46', '49', '52', '54', '55', '56', '59',
+                '62', '64', '65', '66', '69', '92', '94', '95', '96', '99',
+            ],
         ],
     ],
 

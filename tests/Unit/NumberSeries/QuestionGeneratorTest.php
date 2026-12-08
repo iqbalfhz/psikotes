@@ -120,8 +120,103 @@ function seriesPredictions(array $terms): array
         }
     }
 
+    // Consecutive prime numbers.
+    $isPrime = function (int $value): bool {
+        for ($divisor = 2; $divisor * $divisor <= $value; $divisor++) {
+            if ($value % $divisor === 0) {
+                return false;
+            }
+        }
+
+        return $value >= 2;
+    };
+    $nextPrime = function (int $value) use ($isPrime): int {
+        do {
+            $value++;
+        } while (! $isPrime($value));
+
+        return $value;
+    };
+    $areConsecutivePrimes = $isPrime($terms[0]);
+    for ($index = 1; $index < $count; $index++) {
+        $areConsecutivePrimes = $areConsecutivePrimes && $terms[$index] === $nextPrime($terms[$index - 1]);
+    }
+    if ($areConsecutivePrimes) {
+        $predictions[] = $nextPrime($last);
+    }
+
+    // Ratios between neighbours, where every term divides the next one.
+    $ratios = [];
+    for ($index = 1; $index < $count; $index++) {
+        $ratios[] = $terms[$index] % $terms[$index - 1] === 0 ? intdiv($terms[$index], $terms[$index - 1]) : null;
+    }
+    if (! in_array(null, $ratios, true)) {
+        // The multiplier grows by one each step: ×1, ×2, ×3, …
+        if (count($ratios) >= 3 && seriesDifferences($ratios) === array_fill(0, count($ratios) - 1, 1)) {
+            $predictions[] = $last * (end($ratios) + 1);
+        }
+
+        // Two multipliers taking turns, each seen at least twice.
+        if (count($ratios) >= 4 && $ratios[0] !== $ratios[1]) {
+            $isAlternating = true;
+            foreach ($ratios as $index => $ratio) {
+                $isAlternating = $isAlternating && $ratio === $ratios[$index % 2];
+            }
+            if ($isAlternating) {
+                $predictions[] = $last * $ratios[count($ratios) % 2];
+            }
+        }
+    }
+
+    // Each term is the sum of the three before it.
+    if ($count >= 6) {
+        $isSumOfThree = true;
+        for ($index = 3; $index < $count; $index++) {
+            $isSumOfThree = $isSumOfThree && $terms[$index] === $terms[$index - 1] + $terms[$index - 2] + $terms[$index - 3];
+        }
+        if ($isSumOfThree) {
+            $predictions[] = $last + $terms[$count - 2] + $terms[$count - 3];
+        }
+    }
+
+    // Two series woven together where at least one multiplies, each with at least four shown terms.
+    if ($count >= 8) {
+        $even = array_values(array_filter($terms, fn (int $index): bool => $index % 2 === 0, ARRAY_FILTER_USE_KEY));
+        $odd = array_values(array_filter($terms, fn (int $index): bool => $index % 2 === 1, ARRAY_FILTER_USE_KEY));
+        $nextOf = function (array $series): ?array {
+            $differences = seriesDifferences($series);
+            if (count(array_unique($differences)) === 1 && $differences[0] !== 0) {
+                return ['tambah', end($series) + $differences[0]];
+            }
+            $isGeometric = $series[1] !== $series[0];
+            for ($index = 1; $index < count($series) - 1; $index++) {
+                $isGeometric = $isGeometric && $series[$index + 1] * $series[$index - 1] === $series[$index] ** 2;
+            }
+
+            return $isGeometric ? ['kali', end($series) * end($series) / $series[count($series) - 2]] : null;
+        };
+        [$evenNext, $oddNext] = [$nextOf($even), $nextOf($odd)];
+        if ($evenNext !== null && $oddNext !== null && in_array('kali', [$evenNext[0], $oddNext[0]], true)) {
+            $predictions[] = $count % 2 === 0 ? $evenNext[1] : $oddNext[1];
+        }
+    }
+
     return $predictions;
 }
+
+it('predicts the new series rules the way a person would', function (array $terms, int|float $next) {
+    expect(seriesPredictions($terms))->toContain($next);
+})->with([
+    'bilangan prima' => [[11, 13, 17, 19, 23], 29],
+    'pengali naik' => [[2, 2, 4, 12, 48], 240],
+    'pengali bergantian' => [[1, 2, 6, 12, 36], 72],
+    'jumlah tiga suku' => [[1, 2, 3, 6, 11, 20], 37],
+    'deret tambah dan deret kali berselang' => [[2, 3, 4, 7, 8, 11, 16, 15], 32],
+]);
+
+it('includes the series patterns common in work psychotests', function () {
+    expect(QuestionGenerator::PATTERNS)->toContain('prima', 'kali-naik', 'kali-bergantian', 'jumlah-tiga', 'berselang-kali');
+});
 
 it('builds the same questions for the same seed', function () {
     expect(QuestionGenerator::questions(42, 30))->toBe(QuestionGenerator::questions(42, 30))
@@ -130,7 +225,7 @@ it('builds the same questions for the same seed', function () {
 
 it('deals every pattern once before repeating one', function () {
     foreach (range(1, 50) as $seed) {
-        $patterns = array_column(QuestionGenerator::questions($seed, 8), 'pattern');
+        $patterns = array_column(QuestionGenerator::questions($seed, count(QuestionGenerator::PATTERNS)), 'pattern');
 
         expect($patterns)->toEqualCanonicalizing(QuestionGenerator::PATTERNS);
     }

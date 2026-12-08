@@ -17,12 +17,12 @@
 
     <dl class="mt-10 grid max-w-md grid-cols-2 divide-x divide-gray-950/[0.06] rounded-box bg-white shadow-kertas ring-1 ring-gray-950/[0.06] dark:divide-white/[0.07] dark:bg-gray-900 dark:shadow-none dark:ring-white/[0.07]">
         <div class="px-6 py-5">
-            <dt class="text-sm text-gray-500 dark:text-gray-400">Jumlah pelat</dt>
-            <dd class="mt-1 font-serif text-3xl tabular-nums">{{ $test['test_plate_count'] + 1 }}</dd>
+            <dt class="text-sm text-gray-500 dark:text-gray-400">Pelat uji</dt>
+            <dd class="mt-1 font-serif text-2xl tabular-nums sm:text-3xl">{{ implode(' atau ', array_column($test['modes'], 'plates')) }}</dd>
         </div>
         <div class="px-6 py-5">
             <dt class="text-sm text-gray-500 dark:text-gray-400">Waktu</dt>
-            <dd class="mt-1 font-serif text-3xl">Bebas</dd>
+            <dd class="mt-1 font-serif text-2xl sm:text-3xl">Bebas</dd>
         </div>
     </dl>
 
@@ -51,11 +51,22 @@
         <a href="{{ route('disclaimer') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Baca disclaimer</a>
     </p>
 
-    <div class="mt-8">
-        <a href="{{ route('color-vision.take') }}" class="inline-block rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
-            Mulai tes
-        </a>
-    </div>
+    <section aria-labelledby="judul-pilih" class="mt-12">
+        <h2 id="judul-pilih" class="text-2xl font-medium">Pilih panjang tes</h2>
+        <ul class="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+            @foreach ($test['modes'] as $modeName => $mode)
+                <li class="flex flex-col rounded-box bg-white px-6 py-5 shadow-kertas ring-1 ring-gray-950/[0.06] dark:bg-gray-900 dark:shadow-none dark:ring-white/[0.07]">
+                    <p class="font-serif text-2xl font-medium">{{ ucfirst($modeName) }}</p>
+                    <p class="mt-1 flex-1 text-gray-600 dark:text-gray-300">
+                        {{ $mode['plates'] }} pelat uji dan 1 pelat contoh{{ $modeName === 'lengkap' ? '. Hasilnya lebih bisa diandalkan.' : '.' }}
+                    </p>
+                    <a href="{{ route('color-vision.take', ['mode' => $modeName]) }}" class="mt-5 w-fit rounded-full bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200">
+                        Mulai {{ $modeName }}
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
 
     <x-history-list :slug="$test['slug']" heading="Hasil sebelumnya" :limit="3" class="mt-14">
         <a href="{{ route('history') }}" class="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-700 dark:text-white dark:decoration-gray-600">Lihat semua riwayat</a>

@@ -111,7 +111,7 @@ it('sends a tampered token back to the introduction with a message', function ()
 });
 
 it('rejects a token issued by the colour plate test', function () {
-    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/buta-warna/kerjakan')->getContent(), $matches);
+    preg_match('/name="token" value="([^"]+)"/', $this->get('/tes/buta-warna/kerjakan?mode=singkat')->getContent(), $matches);
 
     $response = $this->post('/tes/tes-koran/hasil', ['token' => $matches[1]]);
 

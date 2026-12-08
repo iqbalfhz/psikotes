@@ -21,10 +21,13 @@ final class Palette
     /** Shades generated per side; dots pick one at random. */
     private const SHADES = 6;
 
-    /** Background bases in sRGB hex: olive and green families, then orange families. */
-    private const GREENISH_BACKGROUNDS = ['#a3a86c', '#8fa35e', '#b0b67a', '#9aac70', '#a8b064'];
+    /**
+     * Background bases in sRGB hex: olive and green families, then orange families.
+     * Each must leave room inside the gamut for its confusion colour, or confusionBases() silently skips it.
+     */
+    private const GREENISH_BACKGROUNDS = ['#a3a86c', '#8fa35e', '#b0b67a', '#9aac70', '#a8b064', '#9db37a', '#a6ae5c', '#94a868', '#8c9c62'];
 
-    private const ORANGISH_BACKGROUNDS = ['#d8a05e', '#cf9a68', '#dba872', '#d39456'];
+    private const ORANGISH_BACKGROUNDS = ['#d8a05e', '#cf9a68', '#dba872', '#d39456', '#e0ac6c', '#cc9360', '#d9a37c', '#d49c4e'];
 
     private const RGB_TO_LMS = [
         [17.8824, 43.5161, 4.11935],

@@ -18,6 +18,7 @@
         <ol class="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-gray-700 marker:font-serif marker:text-primary-700 dark:text-gray-300 dark:marker:text-primary-300">
             <li>Soal deret menampilkan empat gambar berurutan. Pilih gambar kelima yang melanjutkan polanya.</li>
             <li>Pada soal analogi (A : B = C : ?), cari perubahan dari gambar pertama ke gambar kedua, lalu terapkan perubahan yang sama ke gambar ketiga.</li>
+            <li>Pada soal mencari yang berbeda, empat gambar punya kesamaan dan satu tidak. Gambar yang hanya diputar dianggap sama, tetapi bayangan cermin dianggap berbeda.</li>
             <li>Perhatikan arah putar, jumlah bangun, dan isiannya (kosong, arsir, atau penuh).</li>
             <li>Waktu mulai berjalan saat halaman soal dibuka. Kalau waktu habis, jawaban dikirim otomatis. Soal yang tidak dijawab dihitung salah.</li>
         </ol>

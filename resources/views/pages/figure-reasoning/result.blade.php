@@ -2,7 +2,7 @@
     use App\FigureReasoning\FigureRenderer;
 
     $wrongCount = $results->count() - $correctCount - $unansweredCount;
-    $typeLabels = ['deret' => 'Deret gambar', 'analogi' => 'Analogi gambar'];
+    $typeLabels = ['deret' => 'Deret gambar', 'analogi' => 'Analogi gambar', 'beda' => 'Gambar yang berbeda'];
     $smallFigure = 'block size-12 shrink-0 rounded-field p-1 ring-1 ring-gray-950/10 dark:ring-white/15 [&>svg]:size-full';
 @endphp
 

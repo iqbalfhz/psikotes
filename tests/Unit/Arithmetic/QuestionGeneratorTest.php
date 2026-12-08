@@ -12,19 +12,23 @@ function indonesianNumber(string $text): float
 
 /**
  * Evaluate a question body such as "(36 + 24) : 5 = …" without the generator and without eval().
- * Grammar: sum of products of factors; a factor may carry ² or %, and "dari" means ×.
+ * Grammar: sum of products of factors; a factor may carry ², ³ or %, a primary may start with √, and "dari" means ×.
  */
 function evaluateArithmetic(string $body): float
 {
-    preg_match_all('/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|dari|[+−×:\/()%²]/u', str_replace(' = …', '', $body), $matches);
+    preg_match_all('/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|dari|[+−×:\/()%²³√]/u', str_replace(' = …', '', $body), $matches);
     $tokens = $matches[0];
     $position = 0;
 
     $primary = null;
     $factor = function () use (&$tokens, &$position, &$primary): float {
         $value = $primary();
-        while (in_array($tokens[$position] ?? null, ['²', '%'], true)) {
-            $value = $tokens[$position++] === '²' ? $value ** 2 : $value / 100;
+        while (in_array($tokens[$position] ?? null, ['²', '³', '%'], true)) {
+            $value = match ($tokens[$position++]) {
+                '²' => $value ** 2,
+                '³' => $value ** 3,
+                '%' => $value / 100,
+            };
         }
 
         return $value;
@@ -48,8 +52,11 @@ function evaluateArithmetic(string $body): float
 
         return $value;
     };
-    $primary = function () use (&$tokens, &$position, $expression): float {
+    $primary = function () use (&$tokens, &$position, &$primary, $expression): float {
         $token = $tokens[$position++];
+        if ($token === '√') {
+            return sqrt($primary());
+        }
         if ($token === '(') {
             $value = $expression();
             $position++;
@@ -77,7 +84,16 @@ it('evaluates Indonesian notation the way the questions are written', function (
     ['2,5 × 18 = …', 45],
     ['9² − 4² = …', 65],
     ['72 : 0,5 = …', 144],
+    ['48 − 6 × 5 = …', 18],
+    ['√144 + 15 = …', 27],
+    ['√81 × 4 = …', 36],
+    ['4³ − 3² = …', 55],
+    ['(14 + 6) × (9 − 4) = …', 100],
 ]);
+
+it('includes the kinds common in work psychotests', function () {
+    expect(QuestionGenerator::KINDS)->toContain('campuran', 'akar', 'pangkat-tiga', 'kurung-ganda');
+});
 
 it('builds the same questions for the same seed', function () {
     expect(QuestionGenerator::questions(42, 30))->toBe(QuestionGenerator::questions(42, 30))
@@ -86,7 +102,7 @@ it('builds the same questions for the same seed', function () {
 
 it('deals every kind once before repeating one', function () {
     foreach (range(1, 50) as $seed) {
-        expect(array_column(QuestionGenerator::questions($seed, 9), 'kind'))->toEqualCanonicalizing(QuestionGenerator::KINDS);
+        expect(array_column(QuestionGenerator::questions($seed, count(QuestionGenerator::KINDS)), 'kind'))->toEqualCanonicalizing(QuestionGenerator::KINDS);
     }
 });
 

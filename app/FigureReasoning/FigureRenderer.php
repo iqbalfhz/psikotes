@@ -9,6 +9,7 @@ final class FigureRenderer
 {
     /**
      * Shape outlines in a unit box around (0, 0), pointing up; none of them looks the same after rotation.
+     * Only el and bendera look different when mirrored.
      *
      * @var array<string, list<array{float, float}>>
      */
@@ -16,6 +17,11 @@ final class FigureRenderer
         'panah' => [[0, -1], [0.7, -0.15], [0.27, -0.15], [0.27, 1], [-0.27, 1], [-0.27, -0.15], [-0.7, -0.15]],
         'segitiga' => [[0, -1], [0.6, 0.9], [-0.6, 0.9]],
         'el' => [[-0.6, -1], [0.0, -1], [0.0, 0.45], [0.7, 0.45], [0.7, 1], [-0.6, 1]],
+        'bendera' => [[-0.55, 1], [-0.55, -1], [0.65, -0.55], [-0.25, -0.1], [-0.25, 1]],
+        'setengah-lingkaran' => [
+            [1, 0.45], [0.97, 0.19], [0.87, -0.05], [0.71, -0.26], [0.5, -0.42], [0.26, -0.52], [0, -0.55],
+            [-0.26, -0.52], [-0.5, -0.42], [-0.71, -0.26], [-0.87, -0.05], [-0.97, 0.19], [-1, 0.45],
+        ],
     ];
 
     /**
@@ -32,7 +38,7 @@ final class FigureRenderer
     ];
 
     /**
-     * @param  array{shape: string, count: int, rotation: int, fill: string}  $figure
+     * @param  array{shape: string, count: int, rotation: int, fill: string, mirror: bool}  $figure
      * @param  string  $id  Unique on the page; keeps the hatch pattern id unique.
      */
     public static function svg(array $figure, string $id): string
@@ -48,7 +54,7 @@ final class FigureRenderer
         $polygons = array_map(
             fn (array $center): string => sprintf(
                 '<polygon points="%s" fill="%s" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>',
-                self::points($figure['shape'], $figure['rotation'], $size, $center),
+                self::points($figure['shape'], $figure['rotation'], $figure['mirror'], $size, $center),
                 $fill,
             ),
             $positions,
@@ -63,20 +69,20 @@ final class FigureRenderer
     }
 
     /**
-     * Polygon points rotated clockwise, scaled and moved in PHP rather than with an SVG transform,
-     * so the hatch pattern keeps the same line width at every size.
+     * Polygon points mirrored left to right if asked, then rotated clockwise, scaled and moved in PHP rather than
+     * with an SVG transform, so the hatch pattern keeps the same line width at every size.
      *
      * @param  array{float, float}  $center
      */
-    private static function points(string $shape, int $rotation, float $size, array $center): string
+    private static function points(string $shape, int $rotation, bool $mirror, float $size, array $center): string
     {
         $angle = deg2rad($rotation);
 
         return implode(' ', array_map(
             fn (array $point): string => sprintf(
                 '%.2f,%.2f',
-                $center[0] + $size * ($point[0] * cos($angle) - $point[1] * sin($angle)),
-                $center[1] + $size * ($point[0] * sin($angle) + $point[1] * cos($angle)),
+                $center[0] + $size * (($mirror ? -$point[0] : $point[0]) * cos($angle) - $point[1] * sin($angle)),
+                $center[1] + $size * (($mirror ? -$point[0] : $point[0]) * sin($angle) + $point[1] * cos($angle)),
             ),
             self::SHAPES[$shape],
         ));

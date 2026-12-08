@@ -44,7 +44,7 @@ function plateColours(string $type, int $seed): array
 }
 
 it('hides the number of a test plate from the deficiency it targets', function (string $type) {
-    foreach (range(1, 50) as $seed) {
+    foreach (range(1, 400) as $seed) {
         [$figure, $background] = plateColours($type, $seed);
 
         $simulatedDistance = Palette::distance(machadoSimulate($figure, $type), machadoSimulate($background, $type));
@@ -54,7 +54,7 @@ it('hides the number of a test plate from the deficiency it targets', function (
 })->with(['protan', 'deutan']);
 
 it('keeps the number of a test plate clearly visible to normal vision', function (string $type) {
-    foreach (range(1, 50) as $seed) {
+    foreach (range(1, 400) as $seed) {
         [$figure, $background] = plateColours($type, $seed);
 
         expect(Palette::distance($figure, $background))->toBeGreaterThan(0.09, "seed {$seed}");

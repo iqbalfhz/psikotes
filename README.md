@@ -10,10 +10,10 @@ Latihan di sini bukan tes psikologi resmi. Batasannya dijelaskan di halaman Disc
 | --- | --- |
 | Deret angka | Dibuat kode dari seed acak |
 | Penalaran verbal | Bank soal di database, dikelola lewat panel admin |
-| Penalaran gambar | Soal deret dan analogi gambar (SVG) dibuat kode |
+| Penalaran gambar | Soal deret, analogi, dan mencari gambar yang berbeda (SVG) dibuat kode |
 | Hitung cepat | Dibuat kode dari seed acak |
 | Tes koran (Kraepelin/Pauli) | Lajur angka dibuat kode, hasil ditampilkan per lajur |
-| Tes buta warna | Pelat titik berwarna dibuat kode |
+| Tes buta warna | Pelat titik berwarna dibuat kode, singkat (10 pelat) atau lengkap (20 pelat) |
 
 Daftar tes diatur di `config/psikotes.php`. Saat tes dimulai, halaman soal membawa token terenkripsi. Penilaian membaca token itu tanpa menulis apa pun ke database, jadi jawaban dan skor pengunjung tidak tersimpan di server. Ringkasan skor hanya disimpan di `localStorage` browser pengunjung untuk halaman Riwayat.
 

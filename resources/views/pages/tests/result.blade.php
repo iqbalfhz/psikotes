@@ -73,7 +73,7 @@
                     <span class="font-serif text-2xl leading-none text-gray-500 tabular-nums dark:text-gray-400">{{ sprintf('%02d', $loop->iteration) }}</span>
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                            <p class="font-serif text-2xl tracking-wide">{{ $result['body'] }}</p>
+                            <p @class(['font-serif tracking-wide', 'text-2xl' => mb_strlen($result['body']) <= 80, 'text-xl leading-snug' => mb_strlen($result['body']) > 80])>{{ $result['body'] }}</p>
                             <span @class([
                                 'rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
                                 'bg-primary-100 text-primary-800 dark:bg-primary-400/15 dark:text-primary-200' => $isCorrect,

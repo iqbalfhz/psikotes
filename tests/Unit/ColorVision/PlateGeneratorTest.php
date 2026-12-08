@@ -56,3 +56,14 @@ it('never writes the number as text into the SVG', function () {
         ->not->toContain('<text')
         ->not->toContain('aria-label');
 });
+
+it('draws every number in the colour plate list with enough figure dots', function () {
+    $numbers = (require dirname(__DIR__, 3).'/config/psikotes.php')['tests'][5]['numbers'];
+
+    expect($numbers)->toHaveCount(30);
+    foreach ($numbers as $number) {
+        $figureDots = collect(PlateGenerator::dots($number, 'protan', 1))->where('figure', true)->count();
+
+        expect($figureDots)->toBeGreaterThan(strlen($number) * 20, "angka {$number}");
+    }
+});
